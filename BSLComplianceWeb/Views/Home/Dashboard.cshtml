@@ -1,0 +1,189 @@
+﻿
+@{
+    ViewBag.Title = "Dashboard";
+}
+
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        Fn_Get_DashboardComplianceDaysRemainCount();
+
+    });
+
+
+    function Fn_Get_DashboardComplianceDaysRemainCount() {
+
+        var clsDashboardComplianceCount = {};
+        clsDashboardComplianceCount.EmpId = sessionStorage.getItem("LogInID");
+
+        $.ajax({
+            type: "POST",
+            url: "/Compliance/Fn_Get_DashboardComplianceDaysRemainCount",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify(clsDashboardComplianceCount),
+            success: function (data) {
+                var obj = JSON.parse(data.message);
+                for (var i = 0; i < obj.length; i++) {
+                    if (obj[i].Description == "NoOfDays7") {
+                        $("#SevenDaysRemain").append(obj[i].DaysRemain);
+                    }
+                    if (obj[i].Description == "NoOfDays30") {
+                        $("#ThirtyDaysRemain").append(obj[i].DaysRemain);
+                    }
+                    if (obj[i].Description == "ValidTill") {
+                        $("#ValidTillDaysRemain").append(obj[i].DaysRemain);
+                    }
+                }
+            },
+            error: function (err) {
+                alert(err);
+            }
+        });
+    }
+
+
+</script>
+
+
+<style type="text/css">
+
+    .card-title-compliancecount {
+        background-color: deepskyblue;
+        color: white;
+        padding: 10px;
+        margin: 0;
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+    }
+
+    .card-title-productioncount {
+        background-color: deepskyblue;
+        color: white;
+        padding: 10px;
+        margin: 0;
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+    }
+
+    .card-title-breakdowncount {
+        background-color: orchid;
+        color: white;
+        padding: 10px;
+        margin: 0;
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+    }
+
+
+    .count-box {
+        width: 70px;
+        height: 70px;
+        color: #fff;
+        font-weight: bold;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        border-radius: 6px;
+    }
+
+    .k1 {
+        background: #EE4B2B;
+        box-shadow: 0px 9px 19px -9px #EE4B2B;
+    }
+
+    .k2 {
+        background: #FFBF00;
+        box-shadow: 0px 9px 19px -9px #FFBF00;
+    }
+
+    .k3 {
+        background: #32CD32;
+        box-shadow: 0px 9px 19px -9px #32CD32;
+    }
+
+
+    .NoofdaysSeven {
+        background: #EE4B2B;
+        box-shadow: 0px 9px 19px -9px #EE4B2B;
+    }
+
+    .NoofdaysThirty {
+        background: #FFBF00;
+        box-shadow: 0px 9px 19px -9px #FFBF00;
+    }
+
+    .ValidTill {
+        background: #32CD32;
+        box-shadow: 0px 9px 19px -9px #32CD32;
+    }
+
+    .stats-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 7px;
+    }
+
+    .stats-table td {
+        vertical-align: middle;
+    }
+
+</style>
+
+
+<section id="main-content">
+    <section class="wrapper">
+
+        <div class="row" style="margin-top: 1%;" id="TilesBlocks">
+            <div class="col-xl-12 col-xxl-12 col-sm-12">
+                <div class="col-xl-4 col-xxl-4 col-sm-4 mt-4">
+                    <div class="widget-stat card">
+                        <h4 class="card-title card-title-compliancecount mt-lg-0" style="text-align:center;"><b>BSL/Legal</b></h4>
+                        <div class="card-body mt-2">
+                            <table class="stats-table" style="padding-top: 8px;">
+                                <colgroup>
+                                    <col style="width:40%">
+                                    <col style="width:20%">
+                                    <col style="width:40%">
+                                </colgroup>
+
+                                <tr>
+                                    <td><div class="count-box k1">7 Days</div></td>
+                                    <td></td>
+                                    <td><h4 id="SevenDaysRemain" style="font-size: 30px;"></h4></td>
+                                </tr>
+
+                                <tr>
+                                    <td><div class="count-box k2">30 Days</div></td>
+                                    <td></td>
+                                    <td><h4 id="ThirtyDaysRemain" style="font-size: 30px;"></h4></td>
+                                </tr>
+
+                                <tr>
+                                    <td><div class="count-box k3">Valid Till</div></td>
+                                    <td></td>
+                                    <td><h4 id="ValidTillDaysRemain" style="font-size: 30px;"></h4></td>
+                                </tr>
+
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+</section>
+

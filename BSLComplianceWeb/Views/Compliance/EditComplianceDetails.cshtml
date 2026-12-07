@@ -1,0 +1,399 @@
+﻿
+@{
+    ViewBag.Title = "EditComplianceDetails";
+}
+
+
+@{
+    <link href="~/web/css/jquery-ui.css" rel="stylesheet" />
+    <script src="~/web/js/jquery-3.7.1.min.js"></script>
+    <script src="~/web/js/jquery-ui.min.js"></script>
+    <link href="~/web/css/select2.min.css" rel="stylesheet" />
+
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+            // Initialize Select2
+            $("#ddlResponsibleEmpld, #ddlHandleByEmpId, #ddlL1EmpId, #ddlL2EmpId").select2({
+                allowClear: true,
+                width: "100%"
+            });
+
+            var strEmp = "CONCAT(EmpName, ' (', EmpId, ')') AS EmpName";
+
+
+            // Load all four employee dropdowns
+            $.when(
+                Fn_Fill_DropdownList("ddlResponsibleEmpld", "EmployeeMaster", strEmp, "EmpId", ""),
+                Fn_Fill_DropdownList("ddlHandleByEmpId", "EmployeeMaster", strEmp, "EmpId", ""),
+                Fn_Fill_DropdownList("ddlL1EmpId", "EmployeeMaster", strEmp, "EmpId", ""),
+                Fn_Fill_DropdownList("ddlL2EmpId", "EmployeeMaster", strEmp, "EmpId", "")
+
+            ).done(function () {
+
+                // All dropdowns are loaded. Now fetch compliance details.
+                const urlParams = new URLSearchParams(window.location.search);
+                const DocValID = urlParams.get('DValID');
+
+                if (DocValID) {
+                    Fn_Fetch_ComplianceDetailsById(DocValID);
+                }
+
+            });
+
+        });
+
+
+
+        function Fn_Fill_DropdownList(ddlName, strTBLName, strFieldName, strValueField, strCriteria) {
+
+            var clsRequestDropdown = {};
+
+            clsRequestDropdown.vFieldName = strFieldName;
+            clsRequestDropdown.vValueField = strValueField;
+            clsRequestDropdown.vTBLName = strTBLName;
+            clsRequestDropdown.vCriteria = strCriteria;
+
+            $("#" + ddlName).html('');
+
+            $("#" + ddlName).append("<option value='0'>--Select--</option>");
+
+            return $.ajax({
+                type: "POST",
+                url: '/Home/Fn_Fill_DropdownList',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsRequestDropdown),
+                success: function (data) {
+                    var obj = JSON.parse(data.message);
+                    var dropdown = '';
+                    for (var i = 0; i < obj.length; i++) {
+                        dropdown += "<option value='" + obj[i].vValueField + "'>" + obj[i].vFieldName + "</option>";
+                    }
+                    $("#" + ddlName).append(dropdown);
+                    // Refresh Select2
+                    $("#" + ddlName).trigger('change');
+                },
+                error: function (err) {
+                    alert("Error loading " + ddlName);
+                }
+            });
+        }
+
+
+        function Fn_Fetch_ComplianceDetailsById(DocValID) {
+
+            var clsCompliance = {};
+            clsCompliance.EmpId = sessionStorage.getItem("LogInID");
+            clsCompliance.DocValId = DocValID;
+
+            $.ajax({
+                type: "POST",
+                url: "/Compliance/Fn_Fetch_ComplianceDetailsById",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsCompliance),
+                success: function (data) {
+                    var obj = JSON.parse(data.message);
+                    $("#ddlUnitName").val(obj.UnitName);
+                    $("#ddlUnitName").prop("readonly", true);
+                    $("#ddlDepartment").val(obj.DepartmentName);
+                    $("#ddlDepartment").prop("readonly", true);
+                    $("#ddlDocumentsList").val(obj.DocDescription);
+                    $("#ddlDocumentsList").prop("readonly", true);
+                    $("#txtDocNumber").val(obj.DocNo);
+                    $("#txtDocNumber").prop("readonly", true);
+                    $("#txtIssuedDate").val(obj.IssueDate);
+                    $("#txtIssuedDate").datepicker({
+                        dateFormat: "dd-M-yy",
+                    });
+                    //$("#txtIssuedDate").datepicker("setDate", IssueDate);
+
+                    $("#txtValidityDate").val(obj.ValidityDate);
+                    $("#txtValidityDate").datepicker({
+                        dateFormat: "dd-M-yy"
+                    });
+                    //$("#txtValidityDate").datepicker("setDate", new Date());
+
+                    $("#ddlValidityFrequency").val(obj.ValidityFreq);
+                    $("#ddlCompliedType").val(String(obj.ComplianceApplicable));
+                    $("#ddlApplyReminder").val(String(obj.ApplyReminder));
+                    // Set all four employee dropdown values
+                    $("#ddlResponsibleEmpld").val(String(obj.ResponsibleEmpld)).trigger('change');
+                    $("#ddlHandleByEmpId").val(String(obj.HandleBy)).trigger('change');
+                    $("#ddlL1EmpId").val(String(obj.L1EmpID)).trigger('change');
+                    $("#ddlL2EmpId").val(String(obj.L2EmpID)).trigger('change');
+                    $("#txtDocRemarks").val(obj.DocRemarks);
+                    $("#txtNextScheduleDate").val(obj.LastAlertCreated);
+                },
+                error: function (err) {
+                    alert(err);
+                }
+            });
+        }
+
+
+
+        function Fn_Update_ComplianceDetailsByID() {
+
+            var clsCompliance = {};
+            const urlParams = new URLSearchParams(window.location.search);
+            const DocValID = urlParams.get('DValID');
+
+            if ($("#txtIssuedDate").val() == "") {
+                Swal.fire({ title: "", text: "Select the Issue Date", icon: "error" });
+            }
+            else if ($("#txtValidityDate").val() == "") {
+                Swal.fire({ title: "", text: "Select the Validity Date", icon: "error" });
+            }
+            else if ($("#ddlValidityFrequency").val() == "0") {
+                Swal.fire({ title: "", text: "Select the Validity Frequency", icon: "error" });
+            }
+            else if ($("#ddlCompliedType").val() == "-1") {
+                Swal.fire({ title: "", text: "Select the Complied Type", icon: "error" });
+            }
+            else if ($("#ddlApplyReminder").val() == "-1") {
+                Swal.fire({ title: "", text: "Select the Apply Reminder", icon: "error" });
+            }
+            else if ($("#ddlResponsibleEmpld").val() == "0") {
+                Swal.fire({ title: "", text: "Select the Responsible Employee", icon: "error" });
+            }
+            else if ($("#ddlHandleByEmpId").val() == "0") {
+                Swal.fire({ title: "", text: "Select the Handle By Employee", icon: "error" });
+            }
+            else if ($("#ddlL1EmpId").val() == "0") {
+                Swal.fire({ title: "", text: "Select the L1 Employee", icon: "error" });
+            }
+            else if ($("#ddlL2EmpId").val() == "0") {
+                Swal.fire({ title: "", text: "Select the L2 Employee", icon: "error" });
+            }
+            else if ($("#txtRemarks").val() == "") {
+                Swal.fire({ title: "", text: "Enter the Remarks", icon: "error" });
+            }
+            else {
+                
+                clsCompliance.DocValId = DocValID;
+                clsCompliance.IssueDate = $("#txtIssuedDate").val();
+                clsCompliance.ValidityDate = $("#txtValidityDate").val();
+                clsCompliance.ValidityFreq = $("#ddlValidityFrequency").val();
+                clsCompliance.ComplianceApplicable = $("#ddlCompliedType").val();
+                clsCompliance.ApplyReminder = $("#ddlApplyReminder").val();
+                clsCompliance.ResponsibleEmpld = $("#ddlResponsibleEmpld").val();
+                clsCompliance.HandleBy = $("#ddlHandleByEmpId").val();
+                clsCompliance.L1EmpID = $("#ddlL1EmpId").val();
+                clsCompliance.L2EmpID = $("#ddlL2EmpId").val();
+                clsCompliance.DocRemarks = $("#txtDocRemarks").val().trim();
+                clsCompliance.ModifiedBy = sessionStorage.getItem("LogInID");
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Compliance/Fn_Update_ComplianceDetailsByID",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    data: JSON.stringify(clsCompliance),
+                    success: function (data) {
+                        var obj = JSON.parse(data.message);
+                        if (obj.vErrorMsg == "Success") {
+                            Swal.fire({ title: "", text: "Compliance Details Updated successfully", icon: "success" });
+                        }
+                        else {
+                            Swal.fire({ title: "", text: "Failed to update the compliance details", icon: "error" });
+                        }
+                    },
+                    error: function (err) {
+                        alert(err);
+                    }
+                });
+            }
+        }
+
+
+    </script>
+}
+
+<section id="main-content">
+    <section class="wrapper">
+        <div class="row page-titles mx-0">
+            <span><a href="javascript:void(0);"><i class="fa fa-home"></i> <b>Home</b></a></span>
+            <span><a href="javascript:void(0);"><i>></i> <b>Compliance</b></a></span>
+            <span><a href="javascript:void(0);"><i>></i> <b>Edit Compliance Details</b></a></span>
+        </div>
+
+        <div class="row" style="margin-top: 1%;">
+            <div class="col-xl-12 col-xxl-12 col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Unit</b></label>
+                                    <input type="text" class="form-control" id="ddlUnitName" name="ddlUnitName" />
+                                    @*<select class="form-control" id="ddlUnitName" name="ddlUnitName">
+                                        </select>*@
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Department</b></label>
+                                    <input type="text" class="form-control" id="ddlDepartment" name="ddlDepartment" />
+                                    @*<select class="form-control" id="ddlDepartment" name="ddlDepartment">
+                                        </select>*@
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>List of Documents </b></label>
+                                    <input type="text" class="form-control" id="ddlDocumentsList" name="ddlDocumentsList" />
+                                    @*<select class="form-control" id="ddlDocumentsList" name="ddlDocumentsList">
+                                            <option value="0">--Select List of Documents--</option>
+                                        </select>*@
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Document Number </b></label>
+                                    <input type="text" id="txtDocNumber" name="txtDocNumber" class="form-control" />
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Issued Date </b></label>
+                                    <input type="text" id="txtIssuedDate" name="txtIssuedDate" class="form-control" />
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Valid Till</b></label>
+                                    <input type="text" id="txtValidityDate" name="txtValidityDate" class="form-control" />
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Validity Frequency </b></label>
+                                    <select class="form-control" id="ddlValidityFrequency" name="ddlValidityFrequency">
+                                        <option value="0">--Select Validity Frequency--</option>
+                                        <option value="W">Weekly</option>
+                                        <option value="M">Monthly</option>
+                                        <option value="Q">Quarterly</option>
+                                        <option value="Y">Yearly</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Complied/Not Complied/Not Applicable </b></label>
+                                    <select class="form-control" id="ddlCompliedType" name="ddlCompliedType">
+                                        <option value="-1">--Select Complied Type--</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Apply Reminder Frequency </b></label>
+                                    <select class="form-control" id="ddlApplyReminder" name="ddlApplyReminder">
+                                        <option value="-1">--Select Apply Reminder--</option>
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Responsible Employee </b></label>
+                                    <select class="form-control" id="ddlResponsibleEmpld" name="ddlResponsibleEmpld">
+                                        <option value="0">--Select Responsible Employee--</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Handle By </b></label>
+                                    <select class="form-control" id="ddlHandleByEmpId" name="ddlHandleByEmpId">
+                                        <option value="0">--Select Handle By Employee--</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>L1 Employee </b></label>
+                                    <select class="form-control" id="ddlL1EmpId" name="ddlL1EmpId">
+                                        <option value="0">--Select L1 By Employee--</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>L2 Employee </b></label>
+                                    <select class="form-control" id="ddlL2EmpId" name="ddlL2EmpId">
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label"><b>Next Schedule Date</b></label>
+                                    <input type="text" id="txtNextScheduleDate" name="txtNextScheduleDate" class="form-control" readonly />
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-8">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Remarks </b></label>
+                                    <textarea id="txtDocRemarks" name="txtDocRemarks" class="form-control" cols="5" rows="5"></textarea>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-12">
+                                <button type="submit" id="btnSubmit" name="btnSubmit" class="btn btn-primary pull-right" onclick="Fn_Update_ComplianceDetailsByID();">Update</button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</section>
+
+
+<script src="~/web/js/select2.min.js"></script>
+<script type="text/javascript">
+
+    $(function () {
+
+        $("#ddlResponsibleEmpld").select2();
+        $("#ddlHandleByEmpId").select2();
+        $("#ddlL1EmpId").select2();
+        $("#ddlL2EmpId").select2();
+
+    });
+
+</script>

@@ -1,0 +1,92 @@
+﻿ <!--header start-->
+<header class="header">
+    <div class="sidebar-toggle-box">
+        <div class="fa fa-bars tooltips" data-placement="right" data-original-title="Toggle Navigation"></div>
+    </div>
+    <!--logo start-->
+    <a href="@Url.Action("Dashboard", "Home")" class="logo">
+        <img src="~/web/img/logo.png" style="width: 200px" />
+    </a>
+    <!--logo end-->
+
+    <div class="top-menu">
+        <div class="pull-right text-center">
+            <a class="logout" href="@Url.Action("LogOut", "Home")">
+                <img src="~/web/img/UserImg.jpg" style="width: 30px" />
+                <br />
+                <span id="dvUserName" style="padding-right: 5px;"></span>
+            </a>
+        </div>
+    </div>
+</header>
+<!--header end-->
+<!--sidebar start-->
+<aside>
+    <div id="sidebar" class="nav-collapse ">
+        <!-- sidebar menu start-->
+        <ul class="sidebar-menu" id="nav-accordion">
+            <li class="mt">
+                <a class="active" href="@Url.Action("Dashboard", "Home")">
+                    <i class="fa fa-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sub-menu">
+                <a href="javascript:void(0);">
+                    <i class="fa fa-file"></i>
+                    <span>Compliance</span>
+                </a>
+                <ul class="sub">
+                    <li><a href="@Url.Action("AddCompliance", "Compliance")">Add Compliance</a></li>
+                    <li><a href="@Url.Action("ViewComplianceList", "Compliance")">View Compliance List</a></li>
+                </ul>
+            </li>
+
+            <li class="sub-menu">
+                <a href="javascript:void(0);">
+                    <i class="fa fa-clone"></i>
+                    <span>Master</span>
+                </a>
+                <ul class="sub">
+                    <li><a href="@Url.Action("ViewDocumentList", "Master")">View Documents List</a></li>
+                </ul>
+            </li>
+            @*<li class="sub-menu" style="display: none;">
+                <a href="javascript:;">
+                    <i class="fa fa-book"></i>
+                    <span></span>
+                </a>
+                <ul class="sub">
+                </ul>
+            </li>*@
+
+            @*<li class="sub">
+                <a href="javascript:void(0);">
+                    <i class="fa fa-feed"></i>
+                    <span></span>
+                </a>
+                <ul class="sub">
+                    <li><a href="@Url.Action("", "")"></a></li>
+                </ul>
+            </li>*@
+            <!-- Start Report Menu-->
+
+
+            @*<li class="sub">
+                <a href="javascript:void(0);">
+                    <i class="fa fa-book"></i>
+                    <span></span>
+                </a>
+                <ul class="sub">
+                    <li><a href="@Url.Action("", "")"></a></li>
+                </ul>
+            </li>*@
+
+            <!-- End Report Menu-->
+
+
+        </ul>
+        <!-- sidebar menu end-->
+    </div>
+</aside>
+<!--sidebar end-->

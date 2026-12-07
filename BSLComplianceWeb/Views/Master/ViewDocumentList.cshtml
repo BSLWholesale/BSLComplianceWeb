@@ -1,0 +1,152 @@
+﻿
+@{
+    ViewBag.Title = "ViewDocumentList";
+}
+
+@{
+
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+            Fn_Fetch_DocumentMasterList();
+
+        });
+
+
+        function Fn_Fetch_DocumentMasterList() {
+
+            var clsDocumentListMaster = {};
+            var html = "";
+            $("#tbody").html("");
+
+            $.ajax({
+                type: "POST",
+                url: "/Master/Fn_Fetch_DocumentMasterList",
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsDocumentListMaster),
+                success: function (data) {
+                    var obj = JSON.parse(data.message);
+                    if (obj[0].vErrorMsg == "Success") {
+                        for (var i = 0; i < obj.length; i++) {
+                            html += "<tr>";
+                            html += "<td>" + obj[i].DocId + "</td>";
+                            html += "<td>" + obj[i].DocDescription + "</td>";
+                            html += "</tr>";
+                        }
+                    }
+                    else {
+                        html += "<tr><td colspan='12' class='text-center'>No Documents List Records found.</td></tr>";
+                    }
+                    $("#tbody").append(html);
+                },
+                error: function (err) {
+                    alert(err);
+                }
+            });
+        }
+
+
+        function Fn_Search_DocumentList() {
+
+            var clsDocumentListMaster = {};
+            clsDocumentListMaster.SearchKeyword = $("#txtSearchDocDesc").val();
+
+            var html = "";
+            $("#tbody").html("");
+
+            $.ajax({
+                type: "POST",
+                url: "/Master/Fn_Search_DocumentList",
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsDocumentListMaster),
+                success: function (data) {
+                    var obj = JSON.parse(data.message);
+                    if (obj[0].vErrorMsg == "Success") {
+                        for (var i = 0; i < obj.length; i++) {
+
+                            html += "<tr>";
+                            html += "<td>" + obj[i].DocId + "</td>";
+                            html += "<td>" + obj[i].DocDescription + "</td>";
+                            html += "</tr>";
+                        }
+                    }
+                    else {
+                        html += "<tr><td colspan='12' class='text-center'>No Documents List Records found.</td></tr>";
+                    }
+                    $("#tbody").append(html);
+                },
+                error: function (err) {
+                    alert(err);
+                }
+            });
+        }
+
+
+        function Fn_NavigateToAddDocName() {
+
+            var AddDocName = $("#btnAddDocName").val();
+            AddCandidate = window.location.replace("@Url.Action("AddDocument", "Master")");
+            return true;
+
+        }
+
+
+    </script>
+    
+
+}
+
+<section id="main-content">
+    <section class="wrapper">
+        <div class="row page-titles mx-0">
+            <span><a href="javascript:void(0);"><i class="fa fa-home"></i> <b>Home</b></a></span>
+            <span><a href="javascript:void(0);"><i>></i> <b>Master</b></a></span>
+            <span><a href="javascript:void(0);"><i>></i> <b>View Documents List</b></a></span>
+        </div>
+
+        <div class="row" style="margin-top: 1%;">
+            <div class="col-xl-12 col-xxl-12 col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="col-sm-4">
+                            <button type="submit" id="btnAddDocName" name="btnAddDocName" class="btn btn-warning" onclick="Fn_NavigateToAddDocName();"><b>Add Document</b></button>
+                        </div>
+                        <div class="col-sm-4">
+                        </div>
+                        <div class="col-sm-3">
+                            <input type="text" id="txtSearchDocDesc" name="txtSearchDocDesc" class="form-control" placeholder="Search Doc Description..." />
+                        </div>
+                        <div class="col-sm-1">
+                            <button type="submit" id="btnSearch" name="btnSearch" class="btn btn-primary pull-right" onclick="Fn_Search_DocumentList();">Search</button>
+                        </div>
+                    </div>
+
+
+                    <div class="card-body" style="margin-top: 1%;">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover table-responsive text-nowrap">
+                                <thead>
+                                    <tr style="background-color: #31b8eb; background-image: linear-gradient(to bottom, #31b8eb, #31b8eb); color: white;">
+                                        <th>Doc ID</th>
+                                        <th>Document Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody">
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+</section>

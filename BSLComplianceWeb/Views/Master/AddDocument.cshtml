@@ -1,0 +1,102 @@
+﻿
+@{
+    ViewBag.Title = "AddDocument";
+}
+
+@{
+    <link href="~/web/css/jquery-ui.css" rel="stylesheet" />
+    <script src="~/web/js/jquery-3.7.1.min.js"></script>
+    <script src="~/web/js/jquery-ui.min.js"></script>
+    <link href="~/web/css/select2.min.css" rel="stylesheet" />
+
+
+    <script type="text/javascript">
+
+
+        function Fn_Insert_NewDocument() {
+
+            var clsDocumentListMaster = {};
+
+            if ($("#txtDocDesc").val() == "") {
+                Swal.fire({ title: "", text: "Enter the Document Name", icon: "error" });
+            }
+            else {
+                clsDocumentListMaster.DocDescription = $("#txtDocNameDesc").val().trim();
+                clsDocumentListMaster.CreatedBy = sessionStorage.getItem("LogInID");
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Master/Fn_Insert_NewDocument",
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    data: JSON.stringify(clsDocumentListMaster),
+                    success: function (data) {
+                        var obj = JSON.parse(data.message);
+                        if (obj.vErrorMsg == "Success") {
+                            Swal.fire({ title: "", text: "Documents Details added successfully", icon: "success" });
+                            Fn_ResetFields();
+                        }
+                        else {
+                            Swal.fire({ title: "", text: "Failed to add document details", icon: "error" });
+                        }
+                    },
+                    error: function (err) {
+                        alert(err);
+                    }
+                });
+            }            
+        }
+
+
+        function Fn_ResetFields() {
+
+            $("#txtDocNameDesc").val("");
+
+        }
+
+
+    </script>
+
+}
+
+
+<section id="main-content">
+    <section class="wrapper">
+        <div class="row page-titles mx-0">
+            <span><a href="javascript:void(0);"><i class="fa fa-home"></i> <b>Home</b></a></span>
+            <span><a href="javascript:void(0);"><i>></i> <b>Master</b></a></span>
+            <span><a href="javascript:void(0);"><i>></i> <b>Add Document Name</b></a></span>
+        </div>
+
+
+        <div class="row" style="margin-top: 1%;">
+            <div class="col-xl-12 col-xxl-12 col-sm-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Document Name</b></label>
+                                    <input type="text" id="txtDocNameDesc" name="txtDocNameDesc" class="form-control" />
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <button type="submit" id="btnAddDocName" name="btnAddDocName" class="btn btn-primary" style="margin-top:6%;" onclick="Fn_Insert_NewDocument();">Submit</button>
+                                    <button type="submit" id="btnReset" name="btnReset" class="btn btn-success" onclick="Fn_ResetFields();" style="margin-top:6%;">Reset</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+    </section>
+</section>

@@ -1,0 +1,173 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = null;
+}
+
+@{
+    <!-- Favicons -->
+    <link href="~/web/img/favicon.png" rel="icon">
+    <link href="~/web/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+    <link href="~/web/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/web/lib/font-awesome/css/font-awesome.css" rel="stylesheet" />
+    <link href="~/web/css/style.css" rel="stylesheet">
+    <link href="~/web/css/style-responsive.css" rel="stylesheet">
+
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <link href="~/web/css/sweetalert2.css" rel="stylesheet" />
+
+    <script type="text/javascript">
+
+        function Fn_LogIn_Employee() {
+
+            if ($("#txtEmployeeId").val() == "") {
+                Swal.fire({ title: "Login", text: "Please Enter Employee ID or Mobile Number", icon: "error", });
+            }
+            else if ($("#txtPassword").val() == "") {
+                Swal.fire({ title: "Login", text: "Please Enter Correct Password", icon: "error", });
+            }
+            else {
+                var clsEmployee = {};
+                clsEmployee.nEmpId = $("#txtEmployeeId").val().trim();
+                clsEmployee.vEmpMobile = $("#txtEmployeeId").val().trim();
+                clsEmployee.vEmpPassword = $("#txtPassword").val().trim();
+                $.ajax({
+                    type: "POST",
+                    url: "/Home/Fn_LogIn_Employee",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    data: JSON.stringify(clsEmployee),
+                    success: function (data) {
+                        var obj = JSON.parse(data.message);
+                        if (obj.vErrorMsg == "Success") {
+                            sessionStorage.setItem("LogInID", obj.nEmpId);
+                            sessionStorage.setItem("UserName", obj.vEmpName);
+                            sessionStorage.setItem("EmailId", obj.vEmpEmailId);
+                            sessionStorage.setItem("EmpDept", obj.EmpDept);
+                            sessionStorage.setItem("Mobile", obj.vEmpMobile);
+                            window.location.href = '/Home/Dashboard';
+                        }
+                        else {
+                            Swal.fire({ title: "Login", text: obj.vErrorMsg, icon: "error", });
+                        }
+                    },
+                    error: function (err) {
+                        alert(err);
+                    }
+                });
+            }
+
+        }
+
+
+        function Fn_ShowPassword() {
+            var passwordField = $("#txtPassword");
+            var passwordFieldtype = passwordField.attr('type');
+
+            if (passwordFieldtype === 'password') {
+                passwordField.attr('type', 'text');
+                $(this).find(".fa-eye-slash").hide();
+                $(this).find(".fa-eye").show();
+            }
+            else {
+                passwordField.attr('type', 'password');
+                $(this).find(".fa-eye-slash").show();
+                $(this).find(".fa-eye").hide();
+            }
+        }
+
+    </script>
+
+    <style>
+
+        .dvHeading {
+            margin: 0;
+            padding: 10px 20px;
+            text-align: center;
+            background: #87CEEB;
+            border-radius: 5px 5px 0 0;
+            -webkit-border-radius: 5px 5px 0 0;
+            color: #23527c;
+            font-size: 15px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        .glow {
+            font-size: 40px;
+            color: #31b8eb;
+            text-align: center;
+            animation: glow 1s ease-in-out infinite alternate;
+        }
+    </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var input = document.getElementById("txtPassword");
+            input.addEventListener("keypress", function (event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    Fn_LogIn_Employee();
+                }
+            });
+        });
+    </script>
+}
+
+
+<div id="login-page">
+    <div class="container">
+        <div class="form-login" style="background: #fff;">
+            <div style="padding-left: 30px; padding-right: 30px;">
+                <img src="~/Images/Logo.png" style="width: 60%; margin-left: 20%; margin-top: 2%; align-content:center; " />
+            </div>
+            <div class="glow hero-text-Header" style="text-align: center; font-family: Cambria;">Compliance</div>
+
+            <div class="login-wrap">
+                <label>Emp Id/Mobile No</label>
+                <input type="text" id="txtEmployeeId" name="txtEmployeeId" class="form-control" placeholder="Enter Emp Id/Mobile No" autofocus>
+                <br>
+                <label>Password</label>
+                <input type="password" id="txtPassword" name="txtPassword" class="form-control" placeholder="Enter the Password">
+                <label class="checkbox">
+                    <span class="pull-right">
+                        <a class="btn-link" href="@Url.Action("ForgotPassword", "Home")">Forgot Password?</a>
+
+                        @*<a data-toggle="modal" href="login.html#myModal"> Forgot Password?</a>*@
+                    </span>
+                </label>
+                <button class="btn btn-theme btn-block" style="background-image: linear-gradient(to bottom, #31b8eb, #31b8eb); color: white; " onclick="Fn_LogIn_Employee();" type="submit"><i class="fa fa-lock"></i> SIGN IN</button>
+
+            </div>
+            <!-- Modal -->
+            <div aria-hidden="true" aria-labelledby="myModalLabel" role="dialog" tabindex="-1" id="myModal" class="modal fade">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header" style="background-image: linear-gradient(to bottom, #31b8eb, #31b8eb); color: white;">
+                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true" style="color: white;">&times;</button>
+                            <h4 class="modal-title">Forgot Password ?</h4>
+                        </div>
+                        <div class="modal-body">
+                            <p>Enter your e-mail address below to reset your password.</p>
+                            <input type="text" name="email" placeholder="Email" autocomplete="off" class="form-control placeholder-no-fix">
+                        </div>
+                        <div class="modal-footer">
+                            <button data-dismiss="modal" class="btn btn-default" type="button">Cancel</button>
+                            <button class="btn btn-theme" style="background-color: #31b8eb;" type="button">Submit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- modal -->
+        </div>
+    </div>
+</div>
+
+
+<!--**********************************
+       Scripts
+   ***********************************-->
+<!-- Required vendors -->
+<script src="~/web/lib/bootstrap/js/bootstrap.min.js"></script>
+<script src="~/web/js/sweetalert2.js"></script>
