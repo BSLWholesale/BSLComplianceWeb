@@ -7,24 +7,27 @@
 
     $(document).ready(function () {
 
+        Fn_Fetch_HandleByResponsibleByComplianceList();
+
     });
 
 
     function Fn_Fetch_HandleByResponsibleByComplianceList() {
 
         var clsCompliance = {};
+        clsCompliance.EmpId = sessionStorage.getItem("LogInID");
 
-        if ($("#ddlHandleRespEmpType").val() == "0") {
-            Swal.fire({ title: "", text: "Select the Handle By/Responsible By", icon: "error" });
-        }
-        else if ($("#ddlHandleRespEmpType").val() == "HandleBy") {
-            clsCompliance.HandleBy = sessionStorage.getItem("LogInID");
-        }
-        else if ($("#ddlHandleRespEmpType").val() == "ResponsibleBy") {
-            clsCompliance.ResponsibleEmpld = sessionStorage.getItem("LogInID");
-        }
-        else {
-        }
+        //if ($("#ddlHandleRespEmpType").val() == "0") {
+        //    Swal.fire({ title: "", text: "Select the Handle By/Responsible By", icon: "error" });
+        //}
+        //else if ($("#ddlHandleRespEmpType").val() == "HandleBy") {
+        //    clsCompliance.HandleBy = sessionStorage.getItem("LogInID");
+        //}
+        //else if ($("#ddlHandleRespEmpType").val() == "ResponsibleBy") {
+        //    clsCompliance.ResponsibleEmpld = sessionStorage.getItem("LogInID");
+        //}
+        //else {
+        //}
 
         var html = "";
         $("#tbody").html("");
@@ -104,6 +107,20 @@
 
 </script>
 
+<style type="text/css">
+
+    .days-orange {
+        background-color: #FFBF00 !important;
+        color: black;
+    }
+
+    .days-red {
+        background-color: #E23F44 !important;
+        color: white;
+    }
+
+</style>
+
 
 <section id="main-content">
     <section class="wrapper">
@@ -119,12 +136,12 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="col-sm-4">
-                            <label class="form-label"><b>Handle By/Responsible By </b></label>
-                            <select class="form-control" id="ddlHandleRespEmpType" name="ddlHandleRespEmpType" onchange="Fn_Fetch_HandleByResponsibleByComplianceList();">
-                                <option value="0">--Select Employee Type--</option>
-                                <option value="HandleBy">Handle By</option>
-                                <option value="ResponsibleBy">Responsible By</option>
-                            </select>
+                            @*<label class="form-label"><b>Handle By/Responsible By </b></label>
+                                <select class="form-control" id="ddlHandleRespEmpType" name="ddlHandleRespEmpType" onchange="Fn_Fetch_HandleByResponsibleByComplianceList();">
+                                    <option value="0">--Select Employee Type--</option>
+                                    <option value="HandleBy">Handle By</option>
+                                    <option value="ResponsibleBy">Responsible By</option>
+                                </select>*@
                         </div>
                         <div class="col-sm-4">
                         </div>
