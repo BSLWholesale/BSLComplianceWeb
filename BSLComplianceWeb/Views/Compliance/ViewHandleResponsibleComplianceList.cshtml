@@ -1,0 +1,173 @@
+﻿
+@{
+    ViewBag.Title = "ViewHandleResponsibleComplianceList";
+}
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+    });
+
+
+    function Fn_Fetch_HandleByResponsibleByComplianceList() {
+
+        var clsCompliance = {};
+
+        if ($("#ddlHandleRespEmpType").val() == "0") {
+            Swal.fire({ title: "", text: "Select the Handle By/Responsible By", icon: "error" });
+        }
+        else if ($("#ddlHandleRespEmpType").val() == "HandleBy") {
+            clsCompliance.HandleBy = sessionStorage.getItem("LogInID");
+        }
+        else if ($("#ddlHandleRespEmpType").val() == "ResponsibleBy") {
+            clsCompliance.ResponsibleEmpld = sessionStorage.getItem("LogInID");
+        }
+        else {
+        }
+
+        var html = "";
+        $("#tbody").html("");
+
+        $.ajax({
+            type: "POST",
+            url: "/Compliance/Fn_Fetch_HandleByResponsibleByComplianceList",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: JSON.stringify(clsCompliance),
+            success: function (data) {
+                var obj = JSON.parse(data.message);
+                if (obj[0].vErrorMsg == "Success") {
+                    for (var i = 0; i < obj.length; i++) {
+
+                        html += "<tr>";
+                        html += "<td style='color:#6a73fa;'><span onclick='Fn_NavigateToEditComplianceDetails(" + obj[i].DocValId + ");'>" + obj[i].DocId + "</span></td>";
+                        html += "<td>" + obj[i].DocNo + "</td>";
+                        html += "<td>" + obj[i].DocDescription + "</td>";
+                        html += "<td>" + obj[i].IssueDate + "</td>";
+                        html += "<td>" + obj[i].ValidityDate + "</td>";
+
+                        var NoofDays = parseInt(obj[i].NoofDaysRemain, 10);
+
+                        if (NoofDays < 7) {
+                            html += "<td class='days-red' style='text-align:center;'>" + obj[i].NoofDaysRemain + "</td>";
+                        }
+                        else if (NoofDays < 30) {
+                            html += "<td class='days-orange' style='text-align:center;'>" + obj[i].NoofDaysRemain + "</td>";
+                        }
+                        else {
+                            html += "<td style='text-align:center;'>" + obj[i].NoofDaysRemain + "</td>";
+                        }
+
+                        var Frequency = obj[i].ValidityFreq;
+                        if (Frequency == 'W') {
+                            html += "<td>" + "Weekly" + "</td>";
+                        }
+                        else if (Frequency == 'M') {
+                            html += "<td>" + "Monthly" + "</td>";
+                        }
+                        else if (Frequency == 'Q') {
+                            html += "<td>" + "Quarterly" + "</td>";
+                        }
+                        else if (Frequency == 'Y') {
+                            html += "<td>" + "Yearly" + "</td>";
+                        }
+                        else {
+                            html += "<td></td>";
+                        }
+
+                        html += "<td>" + obj[i].ResponsibleEmpName + "</td>";
+                        html += "<td>" + obj[i].HandleByEmpName + "</td>";
+                        html += "<td>" + obj[i].UnitName + "</td>";
+                        html += "<td>" + obj[i].DepartmentName + "</td>";
+                        if (obj[i].CompUploadFile != '') {
+                            html += "<td><a href='/ComplianceDoc/" + obj[i].DocValId + ".pdf" + "' target='_blank'><i class='fa fa-download text-primary'></i></a></td>";
+                        }
+                        else {
+                            html += "<td>No File</td>";
+                        }
+
+                        html += "</tr>";
+                    }
+                }
+                else {
+                    html += "<tr><td colspan='12' class='text-center'>No Handle/Resp. Compliance List records found.</td></tr>";
+                }
+                $("#tbody").append(html);
+            },
+            error: function (err) {
+                alert(err);
+            }
+        });
+    }
+
+
+</script>
+
+
+<section id="main-content">
+    <section class="wrapper">
+        <div class="row page-titles mx-0">
+            <span><a href="javascript:void(0);"><i class="fa fa-home"></i> <b>Home</b></a></span>
+            <span><a href="javascript:void(0);"><i>></i> <b>Compliance</b></a></span>
+            <span><a href="javascript:void(0);"><i>></i> <b>View Compliance Handle By Responsible List</b></a></span>
+        </div>
+
+
+        <div class="row" style="margin-top: 1%;">
+            <div class="col-xl-12 col-xxl-12 col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="col-sm-4">
+                            <label class="form-label"><b>Handle By/Responsible By </b></label>
+                            <select class="form-control" id="ddlHandleRespEmpType" name="ddlHandleRespEmpType" onchange="Fn_Fetch_HandleByResponsibleByComplianceList();">
+                                <option value="0">--Select Employee Type--</option>
+                                <option value="HandleBy">Handle By</option>
+                                <option value="ResponsibleBy">Responsible By</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                        </div>
+                        <div class="col-sm-3">
+                            @*<input type="text" id="txtSerachDocNoDesc" name="txtSerachDocNoDesc" class="form-control" placeholder="Search Doc No / Description..." />*@
+                        </div>
+                        <div class="col-sm-1">
+                            @*<button type="submit" id="btnSearch" name="btnSearch" class="btn btn-primary pull-right" onclick="Fn_Search_ComplianceList();">Search</button>*@
+                        </div>
+                    </div>
+
+
+                    <div class="card-body" style="margin-top: 1%;">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover table-responsive text-nowrap">
+                                <thead>
+                                    <tr style="background-color: #31b8eb; background-image: linear-gradient(to bottom, #31b8eb, #31b8eb); color: white; ">
+                                        <th>ID</th>
+                                        <th>DocNo</th>
+                                        <th>Description</th>
+                                        <th>IssueDate</th>
+                                        <th>ValidTill</th>
+                                        <th>DaysRemain</th>
+                                        <th>Freq</th>
+                                        <th>Resp.Emp Name</th>
+                                        <th>Handle By</th>
+                                        <th>Unit</th>
+                                        <th>Dept.</th>
+                                        <th>Doc</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </section>
+</section>

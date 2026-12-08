@@ -547,6 +547,7 @@
     <Content Include="Views\Compliance\EditComplianceDetails.cshtml" />
     <Content Include="Views\Master\ViewDocumentList.cshtml" />
     <Content Include="Views\Master\AddDocument.cshtml" />
+    <Content Include="Views\Compliance\ViewHandleResponsibleComplianceList.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
