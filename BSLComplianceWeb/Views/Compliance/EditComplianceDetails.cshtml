@@ -126,6 +126,7 @@
                     $("#ddlL2EmpId").val(String(obj.L2EmpID)).trigger('change');
                     $("#txtDocRemarks").val(obj.DocRemarks);
                     $("#txtNextScheduleDate").val(obj.LastAlertCreated);
+                    $("#txtCreatedByName").val(obj.CreatedByName);
                 },
                 error: function (err) {
                     alert(err);
@@ -231,7 +232,7 @@
                                     <label class="form-label"><b>Unit</b></label>
                                     <input type="text" class="form-control" id="ddlUnitName" name="ddlUnitName" />
                                     @*<select class="form-control" id="ddlUnitName" name="ddlUnitName">
-                                        </select>*@
+                </select>*@
                                 </div>
                             </div>
 
@@ -241,26 +242,25 @@
                                     <label class="form-label"><b>Department</b></label>
                                     <input type="text" class="form-control" id="ddlDepartment" name="ddlDepartment" />
                                     @*<select class="form-control" id="ddlDepartment" name="ddlDepartment">
-                                        </select>*@
+                                    </select>*@
                                 </div>
                             </div>
-
-
-                            <div class="col-sm-4">
-                                <div class="form-group">
-                                    <label class="form-label"><b>List of Documents </b></label>
-                                    <input type="text" class="form-control" id="ddlDocumentsList" name="ddlDocumentsList" />
-                                    @*<select class="form-control" id="ddlDocumentsList" name="ddlDocumentsList">
-                                            <option value="0">--Select List of Documents--</option>
-                                        </select>*@
-                                </div>
-                            </div>
-
 
                             <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>Document Number </b></label>
                                     <input type="text" id="txtDocNumber" name="txtDocNumber" class="form-control" />
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Document Name </b></label>
+                                    <input type="text" class="form-control" id="ddlDocumentsList" name="ddlDocumentsList" />
+                                    @*<select class="form-control" id="ddlDocumentsList" name="ddlDocumentsList">
+                                        <option value="0">--Select List of Documents--</option>
+                                    </select>*@
                                 </div>
                             </div>
 
@@ -295,7 +295,7 @@
                             </div>
 
 
-                            <div class="col-sm-4">
+                            <div class="col-sm-6">
                                 <div class="form-group">
                                     <label class="form-label"><b>Complied/Not Complied/Not Applicable </b></label>
                                     <select class="form-control" id="ddlCompliedType" name="ddlCompliedType">
@@ -307,7 +307,7 @@
                             </div>
 
 
-                            <div class="col-sm-4">
+                            <div class="col-sm-6">
                                 <div class="form-group">
                                     <label class="form-label"><b>Apply Reminder Frequency </b></label>
                                     <select class="form-control" id="ddlApplyReminder" name="ddlApplyReminder">
@@ -341,6 +341,14 @@
 
                             <div class="col-sm-4">
                                 <div class="form-group">
+                                    <label class="form-label"><b>Created By </b></label>
+                                    <input type="text" id="txtCreatedByName" name="txtCreatedByName" class="form-control" readonly />
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
                                     <label class="form-label"><b>L1 Employee </b></label>
                                     <select class="form-control" id="ddlL1EmpId" name="ddlL1EmpId">
                                         <option value="0">--Select L1 By Employee--</option>
@@ -355,6 +363,10 @@
                                     <select class="form-control" id="ddlL2EmpId" name="ddlL2EmpId">
                                     </select>
                                 </div>
+                            </div>
+
+
+                            <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>Next Schedule Date</b></label>
                                     <input type="text" id="txtNextScheduleDate" name="txtNextScheduleDate" class="form-control" readonly />
