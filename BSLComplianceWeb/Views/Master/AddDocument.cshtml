@@ -12,6 +12,76 @@
 
     <script type="text/javascript">
 
+        $(document).ready(function () {
+
+            Fn_Fetch_EmpUnitNameList();
+
+        });
+
+
+        function Fn_Fetch_EmpUnitNameList() {
+
+            var clsCompliance = {};
+            clsCompliance.EmpId = sessionStorage.getItem("LogInID");
+
+            $.ajax({
+                type: "POST",
+                url: "/Compliance/Fn_Fetch_EmpUnitNameList",
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsCompliance),
+                success: function (data) {
+                    var obj = JSON.parse(data.message);
+                    var ddlUnitName = '<option value="0">--Select the Unit--</option>';
+                    for (var i = 0; i < obj.length; i++) {
+                        ddlUnitName += '<option value="' + obj[i].UnitName + " " + "(" + obj[i].UnitDepartmentId + ")" + '">' + obj[i].UnitName + " " + "(" + obj[i].UnitDepartmentId + ")" + '</option>';
+                    }
+                    $("#ddlUnitName").append(ddlUnitName);
+                },
+                error: function (err) {
+                    alert(err);
+                }
+            });
+        }
+
+
+
+        function Fn_Fetch_DeparmentNameList() {
+
+            $("#ddlDepartment").empty();
+
+            $("#ddlDepartment").append('<option value="0">--Select the Department--</option>');
+
+            var unitValue = $("#ddlUnitName").val();
+            if (unitValue == "0" || unitValue == null) {
+                return;
+            }
+
+            var clsCompliance = {};
+            clsCompliance.EmpId = sessionStorage.getItem("LogInID");
+
+            //var unitValue = $("#ddlUnitName").val();
+            clsCompliance.UnitDepartmentId = unitValue.match(/\d+/)[0].trim();
+
+            $.ajax({
+                type: "POST",
+                url: "/Compliance/Fn_Fetch_DeparmentNameList",
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsCompliance),
+                success: function (data) {
+                    var obj = JSON.parse(data.message);
+                    for (var i = 0; i < obj.length; i++) {
+                        $("#ddlDepartment").append('<option value="' + obj[i].DepartmentName + '">' + obj[i].DepartmentName + '</option>');
+                    }
+                },
+                error: function (err) {
+                    alert(err);
+                }
+            });
+        }
+
+
 
         function Fn_Insert_NewDocument() {
 
@@ -22,6 +92,16 @@
             }
             else {
                 clsDocumentListMaster.DocDescription = $("#txtDocNameDesc").val().trim();
+
+                var unitValue = ($("#ddlUnitName").val() || "").trim();
+                var unitMatch = unitValue.match(/^(.*?)\s*\(\s*(\d+)\s*\)$/);
+
+                if (unitMatch) {
+                    clsDocumentListMaster.UnitName = unitMatch[1].trim();
+                    clsDocumentListMaster.UnitDepartmentId = unitMatch[2];
+                }
+
+                clsDocumentListMaster.DepartmentName = $("#ddlDepartment").val();
                 clsDocumentListMaster.CreatedBy = sessionStorage.getItem("LogInID");
 
                 $.ajax({
@@ -51,6 +131,8 @@
         function Fn_ResetFields() {
 
             $("#txtDocNameDesc").val("");
+            $("#ddlUnitName").val("0");
+            $("#ddlDepartment").empty();
 
         }
 
@@ -79,6 +161,22 @@
                                 <div class="form-group">
                                     <label class="form-label"><b>Document Name</b></label>
                                     <input type="text" id="txtDocNameDesc" name="txtDocNameDesc" class="form-control" />
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Unit</b></label>
+                                    <select class="form-control" id="ddlUnitName" name="ddlUnitName" onchange="Fn_Fetch_DeparmentNameList();">
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>Department</b></label>
+                                    <select class="form-control" id="ddlDepartment" name="ddlDepartment">
+                                    </select>
                                 </div>
                             </div>
 
