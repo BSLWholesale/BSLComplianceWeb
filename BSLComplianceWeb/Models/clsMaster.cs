@@ -21,6 +21,9 @@ namespace BSLComplianceWeb.Models
         public bool ActiveStatus { get; set; }
         public string Location { get; set; }
         public string SearchKeyword { get; set; }
+        public Int32 UnitDepartmentId { get; set; }
+        public string UnitName { get; set; }
+        public string DepartmentName { get; set; }
         public string vErrorMsg { get; set; }
     }
 
