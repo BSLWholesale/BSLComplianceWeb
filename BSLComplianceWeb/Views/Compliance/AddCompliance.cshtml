@@ -17,8 +17,8 @@
 
             Fn_Fetch_EmpUnitNameList();
 
-            var strFieldName = " CONCAT(DocDescription, ' (', DocId, ')') AS DocDescription ";
-            Fn_Fill_DropdownList("ddlDocumentsList", "DocListMaster", strFieldName, "DocId", "");
+            //var strFieldName = " CONCAT(DocDescription, ' (', DocId, ')') AS DocDescription ";
+            //Fn_Fill_DropdownList("ddlDocumentsList", "DocListMaster", strFieldName, "DocId", "");
 
             var strResponsibleEmp = " CONCAT(EmpName, ' (', EmpId, ')') AS EmpName ";
             Fn_Fill_DropdownList("ddlResponsibleEmpld", "EmployeeMaster", strResponsibleEmp, "EmpId", "");
@@ -174,102 +174,41 @@
         }
 
 
-        //function Fn_Insert_Compliance() {
 
-        //    var clsCompliance = {};
+        function Fn_Fill_UnitIDWiseDocumentList() {
 
-        //    if ($("#ddlUnitName").val() == "0") {
-        //        Swal.fire({ title: "", text: "Select the Unit", icon: "error" });
-        //    }
-        //    else if ($("#ddlDepartment").val() == "0") {
-        //        Swal.fire({ title: "", text: "Select the Department", icon: "error" });
-        //    }
-        //    else if ($("#ddlDocumentsList").val() == "0") {
-        //        Swal.fire({ title: "", text: "Select the Document", icon: "error" });
-        //    }
-        //    else if ($("#txtDocNumber").val() == "") {
-        //        Swal.fire({ title: "", text: "Enter the Document Number", icon: "error" });
-        //    }
-        //    else if ($("#txtIssuedDate").val() == "") {
-        //        Swal.fire({ title: "", text: "Select the Issue Date", icon: "error" });
-        //    }
-        //    else if ($("#txtValidityDate").val() == "") {
-        //        Swal.fire({ title: "", text: "Select the Validity Date", icon: "error" });
-        //    }
-        //    else if ($("#ddlValidityFrequency").val() == "0") {
-        //        Swal.fire({ title: "", text: "Select the Validity Frequency", icon: "error" });
-        //    }
-        //    else if ($("#ddlCompliedType").val() == "-1") {
-        //        Swal.fire({ title: "", text: "Select the Complied Type", icon: "error" });
-        //    }
-        //    else if ($("#ddlApplyReminder").val() == "-1") {
-        //        Swal.fire({ title: "", text: "Select the Apply Reminder", icon: "error" });
-        //    }
-        //    else if ($("#ddlResponsibleEmpld").val() == "0") {
-        //        Swal.fire({ title: "", text: "Select the Responsible Employee", icon: "error" });
-        //    }
-        //    else if ($("#ddlHandleByEmpId").val() == "0") {
-        //        Swal.fire({ title: "", text: "Select the Handle By Employee", icon: "error" });
-        //    }
-        //    else if ($("#ddlL1EmpId").val() == "0") {
-        //        Swal.fire({ title: "", text: "Select the L1 Employee", icon: "error" });
-        //    }
-        //    else if ($("#ddlL2EmpId").val() == "0") {
-        //        Swal.fire({ title: "", text: "Select the L2 Employee", icon: "error" });
-        //    }
-        //    else if ($("#txtRemarks").val() == "") {
-        //        Swal.fire({ title: "", text: "Enter the Remarks", icon: "error" });
-        //    }
-        //    else {
+            var clsCompliance = {};
+            clsCompliance.EmpId = sessionStorage.getItem("LogInID");
 
-        //        var unitValue = ($("#ddlUnitName").val() || "").trim();
-        //        var unitMatch = unitValue.match(/^(.*?)\s*\(\s*(\d+)\s*\)$/);
+            var unitValue = ($("#ddlUnitName").val() || "").trim();
+            var unitMatch = unitValue.match(/^(.*?)\s*\(\s*(\d+)\s*\)$/);
 
-        //        if (unitMatch) {
-        //            clsCompliance.UnitName = unitMatch[1].trim();
-        //            clsCompliance.UnitDepartmentId = unitMatch[2];
-        //        }
+            if (unitMatch) {
+                clsCompliance.UnitName = unitMatch[1].trim();
+                clsCompliance.UnitDepartmentId = unitMatch[2];
+            }
 
-        //        //clsCompliance.UnitDepartmentId = $("#ddlUnitName").val();
-        //        //clsCompliance.UnitName = $("#ddlUnitName").val();
-        //        clsCompliance.DocValId = $("#hdnDocValID").val();
-        //        clsCompliance.DepartmentName = $("#ddlDepartment").val();
-        //        clsCompliance.DocId = $("#ddlDocumentsList").val();
-        //        clsCompliance.DocNo = $("#txtDocNumber").val().trim();
-        //        clsCompliance.IssueDate = $("#txtIssuedDate").val();
-        //        clsCompliance.ValidityDate = $("#txtValidityDate").val();
-        //        clsCompliance.ValidityFreq = $("#ddlValidityFrequency").val();
-        //        clsCompliance.ComplianceApplicable = $("#ddlCompliedType").val();
-        //        clsCompliance.ApplyReminder = $("#ddlApplyReminder").val();
-        //        clsCompliance.ResponsibleEmpld = $("#ddlResponsibleEmpld").val();
-        //        clsCompliance.HandleBy = $("#ddlHandleByEmpId").val();
-        //        clsCompliance.L1EmpID = $("#ddlL1EmpId").val();
-        //        clsCompliance.L2EmpID = $("#ddlL2EmpId").val();
-        //        clsCompliance.DocRemarks = $("#txtDocRemarks").val().trim();
-        //        clsCompliance.CreatedBy = sessionStorage.getItem("LogInID");
+            clsCompliance.DepartmentName = $("#ddlDepartment").val();
 
-        //        $.ajax({
-        //            type: "POST",
-        //            url: "/Compliance/Fn_Insert_Compliance",
-        //            contentType: "application/json; charset=utf-8",
-        //            dataType: "json",
-        //            data: JSON.stringify(clsCompliance),
-        //            success: function (data) {
-        //                var obj = JSON.parse(data.message);
-        //                if (obj.vErrorMsg == "Success") {
-        //                    Swal.fire({ title: "", text: "Compliance Details added successfully", icon: "success" });
-        //                    Fn_ResetFields();
-        //                }
-        //                else {
-        //                    Swal.fire({ title: "", text: "Failed to add the compliance details", icon: "error" });
-        //                }
-        //            },
-        //            error: function (err) {
-        //                alert(err);
-        //            }
-        //        });
-        //    }
-        //}
+            $.ajax({
+                type: "POST",
+                url: "/Compliance/Fn_Fill_UnitIDWiseDocumentList",
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsCompliance),
+                success: function (data) {
+                    var obj = JSON.parse(data.message);
+                    var ddlDocumentsList = '<option value="-1">--Select the Document--</option>';
+                    for (var i = 0; i < obj.length; i++) {
+                        ddlDocumentsList += '<option value="' + obj[i].DocId + '">' + obj[i].DocDescription + " " + "(" + obj[i].DocId + ")" + '</option>';
+                    }
+                    $("#ddlDocumentsList").append(ddlDocumentsList);
+                },
+                error: function (err) {
+                    alert(err);
+                }
+            });
+        }
 
 
 
@@ -285,8 +224,8 @@
             else if ($("#ddlDepartment").val() == "0") {
                 Swal.fire({ title: "", text: "Select the Department", icon: "error" });
             }
-            else if ($("#ddlDocumentsList").val() == "0") {
-                Swal.fire({ title: "", text: "Select the Document", icon: "error" });
+            else if ($("#ddlDocumentsList").val() == "0" || $("#ddlDocumentsList").val() == "null(0)") {
+                Swal.fire({ title: "", text: "Select the Document/Doc List not mapped", icon: "error" });
             }
             else if ($("#txtDocNumber").val() == "") {
                 Swal.fire({ title: "", text: "Enter the Document Number", icon: "error" });
@@ -405,7 +344,7 @@
 
             $("#ddlUnitName").val("0");
             $("#ddlDepartment").empty();
-            $("#ddlDocumentsList").select2("val", "0");
+            $("#ddlDocumentsList").empty();
             $("#txtDocNumber").val("");
 
             $("#txtIssuedDate").datepicker({
@@ -434,37 +373,6 @@
 
     </script>
 
-
-    @*<script type="text/javascript">
-
-        $(function () {
-
-            $("#fsCompFileUpload").on('change', function (event) {
-                const file = event.target.files[0];
-                if (!file) return;
-
-                const FileAllowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-                const FileMaxSize = 10 * 1024 * 1024;
-
-                if (!FileAllowedTypes.includes(file.type)) {
-                    Swal.fire({ title: "", text: "Only PDF files are allowed", icon: "error" });
-                    event.target.value = '';
-                    return;
-                }
-
-                if (file.size > FileMaxSize) {
-                    Swal.fire({ title: "", text: "File Size must be less than or equal to 10 MB.", icon: "error" });
-                    event.target.value = '';
-                    return;
-                }
-
-                const reader = new FileReader();
-                reader.readAsArrayBuffer(file);
-            });
-        });
-
-    </script>*@
-
     <script>
 
         $(document).ready(function () {
@@ -479,7 +387,7 @@
                 // Allow PDF files only
                 const allowedType = "application/pdf";
 
-                // Maximum file size: 10 MB
+                // Maximum file size is 10 MB
                 const maxSize = 10 * 1024 * 1024;
 
                 // Validate file extension
@@ -547,7 +455,7 @@
                             <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>Department</b></label>
-                                    <select class="form-control" id="ddlDepartment" name="ddlDepartment">
+                                    <select class="form-control" id="ddlDepartment" name="ddlDepartment" onchange="Fn_Fill_UnitIDWiseDocumentList();">
                                     </select>
                                 </div>
                             </div>
@@ -556,7 +464,7 @@
                                 <div class="form-group">
                                     <label class="form-label"><b>List of Documents </b>@*<span style="color:red;">*</span>*@</label>
                                     <select class="form-control" id="ddlDocumentsList" name="ddlDocumentsList">
-                                        <option value="0">--Select List of Documents--</option>
+                                        @*<option value="0">--Select List of Documents--</option>*@
                                     </select>
                                 </div>
                             </div>
