@@ -40,6 +40,10 @@ namespace BSLComplianceWeb.Controllers
             return View();
         }
 
+        public ActionResult ViewNonComplianceList()
+        {
+            return View();
+        }
 
         [HttpPost]
         public JsonResult Fn_Get_Max_ComplianceID(clsCompliance objReq)
@@ -84,7 +88,7 @@ namespace BSLComplianceWeb.Controllers
                     for (int i = 0; i < files.Count; i++)
                     {
                         HttpPostedFileBase file = files[i];
-                        
+
                         string fCompFileName;
                         string fileExtension = Path.GetExtension(file.FileName).ToLower();
 
@@ -327,7 +331,7 @@ namespace BSLComplianceWeb.Controllers
         }
 
 
-        
+
         [HttpPost]
         public JsonResult Fn_Fetch_HandleByResponsibleByComplianceList(clsCompliance objReq)
         {
@@ -373,6 +377,57 @@ namespace BSLComplianceWeb.Controllers
                 else
                 {
                     return Json(new { success = false, message = "Document List are not found." }, JsonRequestBehavior.AllowGet);
+                }
+            }
+        }
+
+
+
+        [HttpPost]
+        public JsonResult Fn_Fetch_NonCompliedDocList(clsCompliance objReq)
+        {
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(Convert.ToString(ConfigurationManager.AppSettings["BSLComplianceAPI"]));
+                client.DefaultRequestHeaders.Accept.Clear();
+                client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
+
+                string DATA = Newtonsoft.Json.JsonConvert.SerializeObject(objReq);
+
+                HttpContent content = new StringContent(DATA, UTF8Encoding.UTF8, "application/json");
+                HttpResponseMessage responsePost = client.PostAsync("api/Compliance/Fn_Fetch_NonCompliedDocList", content).Result;
+                if (responsePost.IsSuccessStatusCode)
+                {
+                    return Json(new { success = true, message = responsePost.Content.ReadAsStringAsync().Result }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new { success = false, message = "No data found." }, JsonRequestBehavior.AllowGet);
+                }
+            }
+        }
+
+
+        [HttpPost]
+        public JsonResult Fn_Search_NonCompliedList(clsCompliance objReq)
+        {
+            using (var client = new HttpClient())
+            {
+                client.BaseAddress = new Uri(Convert.ToString(ConfigurationManager.AppSettings["BSLComplianceAPI"]));
+                client.DefaultRequestHeaders.Accept.Clear();
+                client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
+
+                string DATA = Newtonsoft.Json.JsonConvert.SerializeObject(objReq);
+
+                HttpContent content = new StringContent(DATA, UTF8Encoding.UTF8, "application/json");
+                HttpResponseMessage responsePost = client.PostAsync("api/Compliance/Fn_Search_NonCompliedList", content).Result;
+                if (responsePost.IsSuccessStatusCode)
+                {
+                    return Json(new { success = true, message = responsePost.Content.ReadAsStringAsync().Result }, JsonRequestBehavior.AllowGet);
+                }
+                else
+                {
+                    return Json(new { success = false, message = "No Search data found." }, JsonRequestBehavior.AllowGet);
                 }
             }
         }
