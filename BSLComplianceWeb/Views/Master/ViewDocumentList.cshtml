@@ -17,6 +17,7 @@
         function Fn_Fetch_DocumentMasterList() {
 
             var clsDocumentListMaster = {};
+            clsDocumentListMaster.EmpId = sessionStorage.getItem("LogInID");
             var html = "";
             $("#tbody").html("");
 
