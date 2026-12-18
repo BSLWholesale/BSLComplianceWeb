@@ -15,17 +15,28 @@
         $(document).ready(function () {
 
             // Initialize Select2
-            $("#ddlResponsibleEmpld, #ddlHandleByEmpId, #ddlL1EmpId, #ddlL2EmpId").select2({
+            // $("#ddlResponsibleEmpld, #ddlHandleByEmpId, #ddlL1EmpId, #ddlL2EmpId").select2({
+            //     allowClear: true,
+            //     width: "100%"
+            // });
+
+            $("#ddlHandleByEmpId, #ddlL1EmpId, #ddlL2EmpId").select2({
                 allowClear: true,
                 width: "100%"
             });
+
+            $("#ddlHandleByEmpId, #ddlL1EmpId, #ddlL2EmpId").select2({
+                allowClear: true,
+                width: "100%"
+            });
+
 
             var strEmp = "CONCAT(EmpName, ' (', EmpId, ')') AS EmpName";
 
 
             // Load all four employee dropdowns
             $.when(
-                Fn_Fill_DropdownList("ddlResponsibleEmpld", "EmployeeMaster", strEmp, "EmpId", ""),
+                //Fn_Fill_DropdownList("ddlResponsibleEmpld", "EmployeeMaster", strEmp, "EmpId", ""),
                 Fn_Fill_DropdownList("ddlHandleByEmpId", "EmployeeMaster", strEmp, "EmpId", ""),
                 Fn_Fill_DropdownList("ddlL1EmpId", "EmployeeMaster", strEmp, "EmpId", ""),
                 Fn_Fill_DropdownList("ddlL2EmpId", "EmployeeMaster", strEmp, "EmpId", "")
@@ -103,7 +114,7 @@
                     $("#ddlDocumentsList").val(obj.DocDescription);
                     $("#ddlDocumentsList").prop("readonly", true);
                     $("#txtDocNumber").val(obj.DocNo);
-                    $("#txtDocNumber").prop("readonly", true);
+                    //$("#txtDocNumber").prop("readonly", true);
                     $("#txtIssuedDate").val(obj.IssueDate);
                     $("#txtIssuedDate").datepicker({
                         dateFormat: "dd-M-yy",
@@ -120,13 +131,13 @@
                     $("#ddlCompliedType").val(String(obj.ComplianceApplicable));
                     $("#ddlApplyReminder").val(String(obj.ApplyReminder));
                     // Set all four employee dropdown values
-                    $("#ddlResponsibleEmpld").val(String(obj.ResponsibleEmpld)).trigger('change');
+                    // $("#ddlResponsibleEmpld").val(String(obj.ResponsibleEmpld)).trigger('change');
                     $("#ddlHandleByEmpId").val(String(obj.HandleBy)).trigger('change');
                     $("#ddlL1EmpId").val(String(obj.L1EmpID)).trigger('change');
                     $("#ddlL2EmpId").val(String(obj.L2EmpID)).trigger('change');
                     $("#txtDocRemarks").val(obj.DocRemarks);
                     $("#txtNextScheduleDate").val(obj.LastAlertCreated);
-                    $("#txtCreatedByName").val(obj.CreatedByName);
+                    //$("#txtCreatedByName").val(obj.CreatedByName);
                 },
                 error: function (err) {
                     alert(err);
@@ -142,7 +153,10 @@
             const urlParams = new URLSearchParams(window.location.search);
             const DocValID = urlParams.get('DValID');
 
-            if ($("#txtIssuedDate").val() == "") {
+            if ($("#txtDocNumber").val() == "") {
+                Swal.fire({ title: "", text: "Enter the Document Number", icon: "error" });
+            }
+            else if ($("#txtIssuedDate").val() == "") {
                 Swal.fire({ title: "", text: "Select the Issue Date", icon: "error" });
             }
             else if ($("#txtValidityDate").val() == "") {
@@ -157,9 +171,9 @@
             else if ($("#ddlApplyReminder").val() == "-1") {
                 Swal.fire({ title: "", text: "Select the Apply Reminder", icon: "error" });
             }
-            else if ($("#ddlResponsibleEmpld").val() == "0") {
-                Swal.fire({ title: "", text: "Select the Responsible Employee", icon: "error" });
-            }
+            // else if ($("#ddlResponsibleEmpld").val() == "0") {
+            //     Swal.fire({ title: "", text: "Select the Responsible Employee", icon: "error" });
+            // }
             else if ($("#ddlHandleByEmpId").val() == "0") {
                 Swal.fire({ title: "", text: "Select the Handle By Employee", icon: "error" });
             }
@@ -175,12 +189,13 @@
             else {
                 
                 clsCompliance.DocValId = DocValID;
+                clsCompliance.DocNo = $("#txtDocNumber").val().trim();
                 clsCompliance.IssueDate = $("#txtIssuedDate").val();
                 clsCompliance.ValidityDate = $("#txtValidityDate").val();
                 clsCompliance.ValidityFreq = $("#ddlValidityFrequency").val();
                 clsCompliance.ComplianceApplicable = $("#ddlCompliedType").val();
                 clsCompliance.ApplyReminder = $("#ddlApplyReminder").val();
-                clsCompliance.ResponsibleEmpld = $("#ddlResponsibleEmpld").val();
+                // clsCompliance.ResponsibleEmpld = $("#ddlResponsibleEmpld").val();
                 clsCompliance.HandleBy = $("#ddlHandleByEmpId").val();
                 clsCompliance.L1EmpID = $("#ddlL1EmpId").val();
                 clsCompliance.L2EmpID = $("#ddlL2EmpId").val();
@@ -210,6 +225,20 @@
         }
 
 
+        function Fn_OnChange_ApplyReminderFrequency() {
+
+            var CompliedType = document.getElementById("ddlCompliedType").value;
+            var ApplyReminder = document.getElementById("ddlApplyReminder");
+
+            if (CompliedType === "I") {
+                ApplyReminder.value = "false";
+            }
+            else {
+                $("#ddlApplyReminder").val("-1");
+            }
+        }
+
+
     </script>
 }
 
@@ -232,7 +261,7 @@
                                     <label class="form-label"><b>Unit</b></label>
                                     <input type="text" class="form-control" id="ddlUnitName" name="ddlUnitName" />
                                     @*<select class="form-control" id="ddlUnitName" name="ddlUnitName">
-                </select>*@
+                                    </select>*@
                                 </div>
                             </div>
 
@@ -289,7 +318,11 @@
                                         <option value="W">Weekly</option>
                                         <option value="M">Monthly</option>
                                         <option value="Q">Quarterly</option>
-                                        <option value="Y">Yearly</option>
+                                        @*<option value="Y">Yearly</option>
+                                        <option value="IP">In Progress</option>
+                                        <option value="3Y">3 Years</option>
+                                        <option value="5Y">5 Years</option>
+                                        <option value="10Y">10 Years</option>*@
                                     </select>
                                 </div>
                             </div>
@@ -297,11 +330,12 @@
 
                             <div class="col-sm-6">
                                 <div class="form-group">
-                                    <label class="form-label"><b>Complied/Not Complied/Not Applicable </b></label>
-                                    <select class="form-control" id="ddlCompliedType" name="ddlCompliedType">
+                                    <label class="form-label"><b>Complied/Not Complied/In Progress </b></label>
+                                    <select class="form-control" id="ddlCompliedType" name="ddlCompliedType" onchange="Fn_OnChange_ApplyReminderFrequency();">
                                         <option value="-1">--Select Complied Type--</option>
-                                        <option value="true">Yes</option>
-                                        <option value="false">No</option>
+                                        <option value="Y">Yes</option>
+                                        <option value="N">No</option>
+                                        <option value="I">In Progress</option>
                                     </select>
                                 </div>
                             </div>
@@ -319,14 +353,14 @@
                             </div>
 
 
-                            <div class="col-sm-4">
+                            @*<div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>Responsible Employee </b></label>
                                     <select class="form-control" id="ddlResponsibleEmpld" name="ddlResponsibleEmpld">
                                         <option value="0">--Select Responsible Employee--</option>
                                     </select>
                                 </div>
-                            </div>
+                            </div>*@
 
 
                             <div class="col-sm-4">
@@ -339,12 +373,12 @@
                             </div>
 
 
-                            <div class="col-sm-4">
+                            @*<div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>Created By </b></label>
                                     <input type="text" id="txtCreatedByName" name="txtCreatedByName" class="form-control" readonly />
                                 </div>
-                            </div>
+                            </div>*@
 
 
                             <div class="col-sm-4">
