@@ -20,17 +20,21 @@
             //var strFieldName = " CONCAT(DocDescription, ' (', DocId, ')') AS DocDescription ";
             //Fn_Fill_DropdownList("ddlDocumentsList", "DocListMaster", strFieldName, "DocId", "");
 
-            var strResponsibleEmp = " CONCAT(EmpName, ' (', EmpId, ')') AS EmpName ";
-            Fn_Fill_DropdownList("ddlResponsibleEmpld", "EmployeeMaster", strResponsibleEmp, "EmpId", "");
+            // var strResponsibleEmp = " CONCAT(EmpName, ' (', EmpId, ')') AS EmpName ";
+            // Fn_Fill_DropdownList("ddlResponsibleEmpld", "EmployeeMaster", strResponsibleEmp, "EmpId", "");
 
             var strHandleByEmp = " CONCAT(EmpName, ' (', EmpId, ')') AS EmpName ";
-            Fn_Fill_DropdownList("ddlHandleByEmpId", "EmployeeMaster", strHandleByEmp, "EmpId", "");
+            var EmpLoginID = sessionStorage.getItem("LogInID");
+            Fn_Fill_DropdownList("ddlHandleByEmpId", "EmployeeMaster", strHandleByEmp, "EmpId", "", EmpLoginID);
 
-            var strL1Emp = " CONCAT(EmpName, ' (', EmpId,  ')') AS EmpName ";
-            Fn_Fill_DropdownList("ddlL1EmpId", "EmployeeMaster", strL1Emp, "EmpId", "");
+            // var strHandleByEmp = " CONCAT(EmpName, ' (', EmpId, ')') AS EmpName ";
+            // Fn_Fill_DropdownList("ddlHandleByEmpId", "EmployeeMaster", strHandleByEmp, "EmpId", "");
 
-            var strL2Emp = " CONCAT(EmpName, ' (', EmpId, ')') AS EmpName ";
-            Fn_Fill_DropdownList("ddlL2EmpId", "EmployeeMaster", strL2Emp, "EmpId", "");
+            // var strL1Emp = " CONCAT(EmpName, ' (', EmpId,  ')') AS EmpName ";
+            // Fn_Fill_DropdownList("ddlL1EmpId", "EmployeeMaster", strL1Emp, "EmpId", "", "");
+
+            // var strL2Emp = " CONCAT(EmpName, ' (', EmpId, ')') AS EmpName ";
+            // Fn_Fill_DropdownList("ddlL2EmpId", "EmployeeMaster", strL2Emp, "EmpId", "", "");
 
 
             $("#txtIssuedDate").datepicker({
@@ -73,7 +77,8 @@
         }
 
 
-        function Fn_Fill_DropdownList(ddlName, strTBLName, strFieldName, strValueField, strCriteria) {
+
+        function Fn_Fill_DropdownList(ddlName, strTBLName, strFieldName, strValueField, strCriteria, selectedValue) {
 
             var clsRequestDropdown = {};
 
@@ -83,7 +88,10 @@
             clsRequestDropdown.vCriteria = strCriteria;
 
             $("#" + ddlName).html('');
-            var dropdown = ''; var dropdown1 = "";
+
+            var dropdown = '';
+            var dropdown1 = "";
+
             dropdown1 = "<option value='0'>--Select--</option>";
             $("#" + ddlName).append(dropdown1);
 
@@ -95,16 +103,29 @@
                 data: JSON.stringify(clsRequestDropdown),
                 success: function (data) {
                     var obj = JSON.parse(data.message);
+
                     for (var i = 0; i < obj.length; i++) {
-                        if (strValueField == "") {
-                            dropdown += "<option value='" + obj[i].vFieldName + "'>" + obj[i].vFieldName + "</option>";
-                        }
-                        else {
-                            dropdown += "<option value='" + obj[i].vValueField + "'>" + obj[i].vFieldName + "</option>";
-                        }
+
+                        var value = (strValueField == "")
+                            ? obj[i].vFieldName
+                            : obj[i].vValueField;
+
+                        var text = obj[i].vFieldName;
+
+                        var isSelected = (
+                            selectedValue != null &&
+                            selectedValue != "" &&
+                            value.toString() == selectedValue.toString()
+                        ) ? " selected" : "";
+
+                        dropdown += "<option value='" + value + "'" + isSelected + ">"
+                            + text +
+                            "</option>";
                     }
+
                     $("#" + ddlName).append(dropdown);
                 },
+
                 error: function (err) {
                     alert(err);
                 }
@@ -153,7 +174,17 @@
             clsCompliance.EmpId = sessionStorage.getItem("LogInID");
 
             //var unitValue = $("#ddlUnitName").val();
-            clsCompliance.UnitDepartmentId = unitValue.match(/\d+/)[0].trim();
+            //clsCompliance.UnitDepartmentId = unitValue.match(/\d+/)[0].trim();
+
+            // Extract Unit ID from the last parentheses
+            var match = unitValue.match(/\((\d+)\)$/);
+
+            if (match) {
+                clsCompliance.UnitDepartmentId = match[1];
+            } else {
+                alert("Invalid Unit Name format.");
+                return;
+            }
 
             $.ajax({
                 type: "POST",
@@ -245,18 +276,24 @@
             else if ($("#ddlApplyReminder").val() == "-1") {
                 Swal.fire({ title: "", text: "Select the Apply Reminder", icon: "error" });
             }
-            else if ($("#ddlResponsibleEmpld").val() == "0") {
-                Swal.fire({ title: "", text: "Select the Responsible Employee", icon: "error" });
-            }
+            // else if ($("#ddlResponsibleEmpld").val() == "0") {
+            //     Swal.fire({ title: "", text: "Select the Responsible Employee", icon: "error" });
+            // }
             else if ($("#ddlHandleByEmpId").val() == "0") {
                 Swal.fire({ title: "", text: "Select the Handle By Employee", icon: "error" });
             }
-            else if ($("#ddlL1EmpId").val() == "0") {
-                Swal.fire({ title: "", text: "Select the L1 Employee", icon: "error" });
+            else if ($("#txtL1EmpIDName").val() == "") {
+                Swal.fire({ title: "", text: "Enter the L1 Emp ID", icon: "error" });
             }
-            else if ($("#ddlL2EmpId").val() == "0") {
-                Swal.fire({ title: "", text: "Select the L2 Employee", icon: "error" });
+            else if ($("#txtL2EmpIDName").val() == "") {
+                Swal.fire({ title: "", text: "Enter the L2 Emp ID", icon: "error" });
             }
+            // else if ($("#ddlL1EmpId").val() == "0") {
+            //     Swal.fire({ title: "", text: "Select the L1 Employee", icon: "error" });
+            // }
+            // else if ($("#ddlL2EmpId").val() == "0") {
+            //     Swal.fire({ title: "", text: "Select the L2 Employee", icon: "error" });
+            // }
             else if ($("#txtRemarks").val() == "") {
                 Swal.fire({ title: "", text: "Enter the Remarks", icon: "error" });
             }
@@ -270,6 +307,34 @@
                     clsCompliance.UnitDepartmentId = unitMatch[2];
                 }
 
+
+                var L1EmpValue = $("#txtL1EmpIDName").val();
+                if (L1EmpValue == "" || L1EmpValue == null) {
+                    return;
+                }
+
+                var L1EmpIDMatch = L1EmpValue.match(/\((\d+)\)$/);
+                if (L1EmpIDMatch) {
+                    clsCompliance.L1EmpID = L1EmpIDMatch[1];
+                } else {
+                    Swal.fire({ title: "", text: "Invalid Employee Name format", icon: "error" });
+                    return;
+                }
+
+
+                var L2EmpValue = $("#txtL2EmpIDName").val();
+                if (L2EmpValue == "" || L2EmpValue == null) {
+                    return;
+                }
+
+                var L2EmpIDMatch = L2EmpValue.match(/\((\d+)\)$/);
+                if (L2EmpIDMatch) {
+                    clsCompliance.L2EmpID = L2EmpIDMatch[1];
+                } else {
+                    Swal.fire({ title: "", text: "Invalid Employee Name format", icon: "error" });
+                    return;
+                }
+
                 clsCompliance.DocValId = $("#hdnDocValID").val();
                 clsCompliance.DepartmentName = $("#ddlDepartment").val();
                 clsCompliance.DocId = $("#ddlDocumentsList").val();
@@ -279,10 +344,12 @@
                 clsCompliance.ValidityFreq = $("#ddlValidityFrequency").val();
                 clsCompliance.ComplianceApplicable = $("#ddlCompliedType").val();
                 clsCompliance.ApplyReminder = $("#ddlApplyReminder").val();
-                clsCompliance.ResponsibleEmpld = $("#ddlResponsibleEmpld").val();
+                //clsCompliance.ResponsibleEmpld = $("#ddlResponsibleEmpld").val();
                 clsCompliance.HandleBy = $("#ddlHandleByEmpId").val();
-                clsCompliance.L1EmpID = $("#ddlL1EmpId").val();
-                clsCompliance.L2EmpID = $("#ddlL2EmpId").val();
+                //clsCompliance.L1EmpID = $("#ddlL1EmpId").val();
+                //clsCompliance.L2EmpID = $("#ddlL2EmpId").val();
+                clsCompliance.L1EmpID = L1EmpIDMatch[1];
+                clsCompliance.L2EmpID = L2EmpIDMatch[1]; 
                 clsCompliance.DocRemarks = $("#txtDocRemarks").val().trim();
                 clsCompliance.CreatedBy = sessionStorage.getItem("LogInID");
                                                                     
@@ -299,7 +366,7 @@
                 formdata.append('ValidityFreq', clsCompliance.ValidityFreq);
                 formdata.append('ComplianceApplicable', clsCompliance.ComplianceApplicable);
                 formdata.append('ApplyReminder', clsCompliance.ApplyReminder);
-                formdata.append('ResponsibleEmpld', clsCompliance.ResponsibleEmpld);
+                //formdata.append('ResponsibleEmpld', clsCompliance.ResponsibleEmpld);
                 formdata.append('HandleBy', clsCompliance.HandleBy);
                 formdata.append('L1EmpID', clsCompliance.L1EmpID);
                 formdata.append('L2EmpID', clsCompliance.L2EmpID);
@@ -362,8 +429,10 @@
             $("#ddlApplyReminder").val("-1");
             $("#ddlResponsibleEmpld").select2("val", "0");
             $("#ddlHandleByEmpId").select2("val", "0");
-            $("#ddlL1EmpId").select2("val", "0");
-            $("#ddlL2EmpId").select2("val", "0");
+            // $("#ddlL1EmpId").select2("val", "0");
+            // $("#ddlL2EmpId").select2("val", "0");
+            $("#txtL1EmpIDName").val("").prop("readonly", false);
+            $("#txtL2EmpIDName").val("").prop("readonly", false);
             $("#txtDocRemarks").val("");
             const Compfile = document.getElementById('fsCompFileUpload');
             Compfile.value = '';
@@ -371,7 +440,64 @@
         }
 
 
+        function Fn_OnChange_ApplyReminderFrequency() {
+
+            var CompliedType = document.getElementById("ddlCompliedType").value;
+            var ApplyReminder = document.getElementById("ddlApplyReminder");
+
+            if (CompliedType === "I") {
+                ApplyReminder.value = "false";
+            }
+            else {
+                $("#ddlApplyReminder").val("-1");
+            }
+        }
+
+
+         function Fn_Fetch_UnitDepartmentWiseL1L2() {
+
+             var clsCompliance = {};
+
+             var unitValue = $("#ddlUnitName").val();
+             if (unitValue == "0" || unitValue == null) {
+                 return;
+             }
+
+             // Extract Unit ID from the last parentheses
+             var match = unitValue.match(/\((\d+)\)$/);
+
+             if (match) {
+                 clsCompliance.UnitDepartmentId = match[1];
+             } else {
+                 alert("Invalid Unit Name format.");
+                 return;
+             }
+
+             clsCompliance.DepartmentName = $("#ddlDepartment").val();
+             
+             $.ajax({
+                 type: "POST",
+                 url: "/Compliance/Fn_Fetch_UnitDepartmentWiseL1L2",
+                 contentType: "application/json;charset=utf-8",
+                 dataType: "json",
+                 data: JSON.stringify(clsCompliance),
+                 success: function (data) {
+                     var obj = JSON.parse(data.message);
+                     $("#txtL1EmpIDName").val(obj.L1EmpName + " (" + obj.L1EmpID + ")");
+                     $("#txtL1EmpIDName").prop("readonly", true);
+                     $("#txtL2EmpIDName").val(obj.L2EmpName + " (" + obj.L2EmpID + ")");
+                     $("#txtL2EmpIDName").prop("readonly", true);
+                 },
+                 error: function (err) {
+                     alert(err);
+                 }
+             });
+         }
+
+
+
     </script>
+
 
     <script>
 
@@ -423,7 +549,6 @@
         });
 
 
-
     </script>
 
 
@@ -455,7 +580,7 @@
                             <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>Department</b></label>
-                                    <select class="form-control" id="ddlDepartment" name="ddlDepartment" onchange="Fn_Fill_UnitIDWiseDocumentList();">
+                                    <select class="form-control" id="ddlDepartment" name="ddlDepartment" onchange="Fn_Fill_UnitIDWiseDocumentList(); Fn_Fetch_UnitDepartmentWiseL1L2();">
                                     </select>
                                 </div>
                             </div>
@@ -464,7 +589,6 @@
                                 <div class="form-group">
                                     <label class="form-label"><b>List of Documents </b>@*<span style="color:red;">*</span>*@</label>
                                     <select class="form-control" id="ddlDocumentsList" name="ddlDocumentsList">
-                                        @*<option value="0">--Select List of Documents--</option>*@
                                     </select>
                                 </div>
                             </div>
@@ -499,7 +623,11 @@
                                         <option value="W">Weekly</option>
                                         <option value="M">Monthly</option>
                                         <option value="Q">Quarterly</option>
-                                        <option value="Y">Yearly</option>
+                                        @*<option value="Y">Yearly</option>
+                                        <option value="IP">In Progress</option>
+                                        <option value="3Y">3 Years</option>
+                                        <option value="5Y">5 Years</option>
+                                        <option value="10Y">10 Years</option>*@
                                     </select>
                                 </div>
                             </div>
@@ -507,11 +635,12 @@
 
                             <div class="col-sm-4">
                                 <div class="form-group">
-                                    <label class="form-label"><b>Complied/Not Complied/Not Applicable </b></label>
-                                    <select class="form-control" id="ddlCompliedType" name="ddlCompliedType">
+                                    <label class="form-label"><b>Complied/Not Complied/In Progress </b></label>
+                                    <select class="form-control" id="ddlCompliedType" name="ddlCompliedType" onchange="Fn_OnChange_ApplyReminderFrequency();">
                                         <option value="-1">--Select Complied Type--</option>
-                                        <option value="true">Yes</option>
-                                        <option value="false">No</option>
+                                        <option value="Y">Yes</option>
+                                        <option value="N">No</option>
+                                        <option value="I">In Progress</option>
                                     </select>
                                 </div>
                             </div>
@@ -529,21 +658,20 @@
                             </div>
 
 
-                            <div class="col-sm-4">
+                            @*<div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>Responsible Employee </b></label>
                                     <select class="form-control" id="ddlResponsibleEmpld" name="ddlResponsibleEmpld">
                                         <option value="0">--Select Responsible Employee--</option>
                                     </select>
                                 </div>
-                            </div>
+                            </div>*@
 
 
                             <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>Handle By </b></label>
                                     <select class="form-control" id="ddlHandleByEmpId" name="ddlHandleByEmpId">
-                                        <option value="0">--Select Handle By Employee--</option>
                                     </select>
                                 </div>
                             </div>
@@ -552,21 +680,35 @@
                             <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>L1 Employee</b></label>
-                                    <select class="form-control" id="ddlL1EmpId" name="ddlL1EmpId">
-                                        <option value="0">--Select L1 Employee--</option>
-                                    </select>
+                                    <input type="text" id="txtL1EmpIDName" name="txtL1EmpIDName" class="form-control" />
                                 </div>
                             </div>
+
+
+                            @*<div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>L1 Employee</b></label>
+                                    <select class="form-control" id="ddlL1EmpId" name="ddlL1EmpId">
+                                    </select>
+                                </div>
+                            </div>*@
 
 
                             <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>L2 Employee</b></label>
-                                    <select class="form-control" id="ddlL2EmpId" name="ddlL2EmpId">
-                                        <option value="0">--Select L2 Employee--</option>
-                                    </select>
+                                    <input type="text" id="txtL2EmpIDName" name="txtL2EmpIDName" class="form-control" />
                                 </div>
                             </div>
+
+
+                            @*<div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>L2 Employee</b></label>
+                                    <select class="form-control" id="ddlL2EmpId" name="ddlL2EmpId">
+                                    </select>
+                                </div>
+                            </div>*@
 
                             <div class="col-sm-4">
                                 <div class="form-group">
@@ -578,7 +720,7 @@
                             <div class="col-sm-8">
                                 <div class="form-group">
                                     <label class="form-label"><b>Remarks </b></label>
-                                    <textarea id="txtDocRemarks" name="txtDocRemarks" class="form-control" cols="5" rows="5"></textarea>
+                                    <textarea id="txtDocRemarks" name="txtDocRemarks" class="form-control" cols="4" rows="4"></textarea>
                                 </div>
                             </div>
 
