@@ -24,6 +24,7 @@ namespace BSLComplianceWeb.Models
         public Int32 UnitDepartmentId { get; set; }
         public string UnitName { get; set; }
         public string DepartmentName { get; set; }
+        public Int32 EmpId { get; set; }
         public string vErrorMsg { get; set; }
     }
 
