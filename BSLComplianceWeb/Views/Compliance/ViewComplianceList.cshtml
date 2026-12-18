@@ -54,23 +54,23 @@
                             }
 
                             var Frequency = obj[i].ValidityFreq;
-                            if (Frequency == 'W') {
+                            if (Frequency == "W") {
                                 html += "<td>" + "Weekly" + "</td>";
                             }
-                            else if (Frequency == 'M') {
+                            else if (Frequency == "M") {
                                 html += "<td>" + "Monthly" + "</td>";
                             }
-                            else if (Frequency == 'Q') {
+                            else if (Frequency == "Q") {
                                 html += "<td>" + "Quarterly" + "</td>";
                             }
-                            else if (Frequency == 'Y') {
-                                html += "<td>" + "Yearly" + "</td>";
-                            }
+                            // else if (Frequency == "Y") {
+                            //     html += "<td>" + "Yearly" + "</td>";
+                            // }
                             else {
                                 html += "<td></td>";
                             }
 
-                            html += "<td>" + obj[i].ResponsibleEmpName + "</td>";
+                            //html += "<td>" + obj[i].ResponsibleEmpName + "</td>";
                             html += "<td>" + obj[i].HandleByEmpName + "</td>";
                             html += "<td>" + obj[i].UnitName + "</td>";
                             html += "<td>" + obj[i].DepartmentName + "</td>";
@@ -171,14 +171,14 @@
                             else if (Frequency == "Q") {
                                 html += "<td>" + "Quarterly" + "</td>";
                             }
-                            else if (Frequency == "Y") {
-                                html += "<td>" + "Yearly" + "</td>";
-                            }
+                            // else if (Frequency == "Y") {
+                            //     html += "<td>" + "Yearly" + "</td>";
+                            // }
                             else {
                                 html += "<td></td>";
                             }
 
-                            html += "<td>" + obj[i].ResponsibleEmpName + "</td>";
+                            //html += "<td>" + obj[i].ResponsibleEmpName + "</td>";
                             html += "<td>" + obj[i].HandleByEmpName + "</td>";
                             html += "<td>" + obj[i].UnitName + "</td>";
                             html += "<td>" + obj[i].DepartmentName + "</td>";
@@ -276,8 +276,8 @@
                                         @*<th>Applicable</th>
                                         <th>Apply Reminder</th>
                                         <th>Resp. Emp ID</th>
-                                        <th>Handle By</th>*@
-                                        <th>Resp. Emp Name</th>
+                                        <th>Handle By</th>
+                                        <th>Resp. Emp Name</th>*@
                                         <th>HandleBy</th>
                                         <th>Unit</th>
                                         <th>Dept.</th>
