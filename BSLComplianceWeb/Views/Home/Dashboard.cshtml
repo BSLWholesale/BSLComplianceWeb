@@ -17,10 +17,16 @@
     });
 
 
+
     function Fn_Get_DashboardComplianceDaysRemainCount() {
 
         var clsDashboardComplianceCount = {};
         clsDashboardComplianceCount.EmpId = sessionStorage.getItem("LogInID");
+
+        $("#spnUnitDepartment").empty();
+        $("#SevenDaysRemain").empty();
+        $("#ThirtyDaysRemain").empty();
+        $("#ValidTillDaysRemain").empty();
 
         $.ajax({
             type: "POST",
@@ -30,16 +36,19 @@
             data: JSON.stringify(clsDashboardComplianceCount),
             success: function (data) {
                 var obj = JSON.parse(data.message);
-                for (var i = 0; i < obj.length; i++) {
-                    if (obj[i].Description == "NoOfDays7") {
-                        $("#SevenDaysRemain").append(obj[i].DaysRemain);
+                if (obj != null && obj.length > 0) {
+                    for (var i = 0; i < obj.length; i++) {
+                        $("#spnUnitDepartment").append(obj[i].UnitName + " / " + obj[i].DepartmentName);
+                        $("#SevenDaysRemain").append(obj[i].SevenDaysRemainCount);
+                        $("#ThirtyDaysRemain").append(obj[i].ThirtyDaysRemainCount);
+                        $("#ValidTillDaysRemain").append(obj[i].TillValidCount);
                     }
-                    if (obj[i].Description == "NoOfDays30") {
-                        $("#ThirtyDaysRemain").append(obj[i].DaysRemain);
-                    }
-                    if (obj[i].Description == "ValidTill") {
-                        $("#ValidTillDaysRemain").append(obj[i].DaysRemain);
-                    }
+                }
+                else {
+                    $("#spnUnitDepartment").text("No Data Found");
+                    $("#SevenDaysRemain").text("0");
+                    $("#ThirtyDaysRemain").text("0");
+                    $("#ValidTillDaysRemain").text("0");
                 }
             },
             error: function (err) {
@@ -47,7 +56,6 @@
             }
         });
     }
-
 
 </script>
 
@@ -147,7 +155,7 @@
             <div class="col-xl-12 col-xxl-12 col-sm-12">
                 <div class="col-xl-4 col-xxl-4 col-sm-4 mt-4">
                     <div class="widget-stat card">
-                        <h4 class="card-title card-title-compliancecount mt-lg-0" style="text-align:center;"><b>BSL/Legal</b></h4>
+                        <h4 class="card-title card-title-compliancecount mt-lg-0" style="text-align:center;"><b id="spnUnitDepartment"></b></h4>
                         <div class="card-body mt-2">
                             <table class="stats-table" style="padding-top: 8px;">
                                 <colgroup>
