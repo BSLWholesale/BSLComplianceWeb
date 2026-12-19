@@ -14,6 +14,80 @@
         });
 
 
+
+        function Fn_Fetch_EmpUnitNameList() {
+
+            var clsCompliance = {};
+            clsCompliance.EmpId = sessionStorage.getItem("LogInID");
+
+            $.ajax({
+                type: "POST",
+                url: "/Compliance/Fn_Fetch_EmpUnitNameList",
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsCompliance),
+                success: function (data) {
+                    var obj = JSON.parse(data.message);
+                    var ddlUnitName = '<option value="0">--Select the Unit--</option>';
+                    for (var i = 0; i < obj.length; i++) {
+                        ddlUnitName += '<option value="' + obj[i].UnitName + " " + "(" + obj[i].UnitDepartmentId + ")" + '">' + obj[i].UnitName + " " + "(" + obj[i].UnitDepartmentId + ")" + '</option>';
+                    }
+                    $("#ddlUnitName").append(ddlUnitName);
+                },
+                error: function (err) {
+                    alert(err);
+                }
+            });
+        }
+
+
+
+        function Fn_Fetch_DeparmentNameList() {
+
+            $("#ddlDepartment").empty();
+
+            $("#ddlDepartment").append('<option value="0">--Select the Department--</option>');
+
+            var unitValue = $("#ddlUnitName").val();
+            if (unitValue == "0" || unitValue == null) {
+                return;
+            }
+
+            var clsCompliance = {};
+            clsCompliance.EmpId = sessionStorage.getItem("LogInID");
+
+            //var unitValue = $("#ddlUnitName").val();
+            //clsCompliance.UnitDepartmentId = unitValue.match(/\d+/)[0].trim();
+
+            // Extract Unit ID from the last parentheses
+            var match = unitValue.match(/\((\d+)\)$/);
+
+            if (match) {
+                clsCompliance.UnitDepartmentId = match[1];
+            } else {
+                alert("Invalid Unit Name format.");
+                return;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/Compliance/Fn_Fetch_DeparmentNameList",
+                contentType: "application/json;charset=utf-8",
+                dataType: "json",
+                data: JSON.stringify(clsCompliance),
+                success: function(data) {
+                    var obj = JSON.parse(data.message);
+                    for (var i = 0; i < obj.length; i++) {
+                        $("#ddlDepartment").append('<option value="' + obj[i].DepartmentName + '">' + obj[i].DepartmentName + '</option>');
+                    }
+                },
+                error: function(err) {
+                    alert(err);
+                }
+            });
+        }
+
+
         function Fn_Fetch_DocumentMasterList() {
 
             var clsDocumentListMaster = {};
@@ -119,7 +193,19 @@
                         <div class="col-sm-4">
                             <button type="submit" id="btnAddDocName" name="btnAddDocName" class="btn btn-warning" onclick="Fn_NavigateToAddDocName();"><b>Add Document</b></button>
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label"><b>Unit</b></label>
+                                <select class="form-control" id="ddlUnitName" name="ddlUnitName" onchange="Fn_Fetch_DepartmentNameList();">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label"><b>Department</b></label>
+                                <select class="form-control" id="ddlDepartment" name="ddlDepartment">
+                                </select>
+                            </div>
                         </div>
                         <div class="col-sm-3">
                             <input type="text" id="txtSearchDocDesc" name="txtSearchDocDesc" class="form-control" placeholder="Search Doc Description..." />
