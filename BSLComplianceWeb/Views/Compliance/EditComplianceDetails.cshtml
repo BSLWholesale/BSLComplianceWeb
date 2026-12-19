@@ -132,9 +132,13 @@
                     $("#ddlApplyReminder").val(String(obj.ApplyReminder));
                     // Set all four employee dropdown values
                     // $("#ddlResponsibleEmpld").val(String(obj.ResponsibleEmpld)).trigger('change');
-                    $("#ddlHandleByEmpId").val(String(obj.HandleBy)).trigger('change');
-                    $("#ddlL1EmpId").val(String(obj.L1EmpID)).trigger('change');
-                    $("#ddlL2EmpId").val(String(obj.L2EmpID)).trigger('change');
+                    $("#ddlHandleByEmpId").val(String(obj.HandleBy)).trigger('change');                    
+                    //$("#ddlL1EmpId").val(String(obj.L1EmpID)).trigger('change');
+                    //$("#ddlL2EmpId").val(String(obj.L2EmpID)).trigger('change');
+                    $("#txtL1EmpIDName").val(obj.L1EmpName + " (" + obj.L1EmpID + ")");
+                    $("#txtL1EmpIDName").prop("readonly", true);
+                    $("#txtL2EmpIDName").val(obj.L2EmpName + " (" + obj.L2EmpID + ")");
+                    $("#txtL2EmpIDName").prop("readonly", true);
                     $("#txtDocRemarks").val(obj.DocRemarks);
                     $("#txtNextScheduleDate").val(obj.LastAlertCreated);
                     //$("#txtCreatedByName").val(obj.CreatedByName);
@@ -177,12 +181,12 @@
             else if ($("#ddlHandleByEmpId").val() == "0") {
                 Swal.fire({ title: "", text: "Select the Handle By Employee", icon: "error" });
             }
-            else if ($("#ddlL1EmpId").val() == "0") {
-                Swal.fire({ title: "", text: "Select the L1 Employee", icon: "error" });
-            }
-            else if ($("#ddlL2EmpId").val() == "0") {
-                Swal.fire({ title: "", text: "Select the L2 Employee", icon: "error" });
-            }
+            // else if ($("#ddlL1EmpId").val() == "0") {
+            //     Swal.fire({ title: "", text: "Select the L1 Employee", icon: "error" });
+            // }
+            // else if ($("#ddlL2EmpId").val() == "0") {
+            //     Swal.fire({ title: "", text: "Select the L2 Employee", icon: "error" });
+            // }
             else if ($("#txtRemarks").val() == "") {
                 Swal.fire({ title: "", text: "Enter the Remarks", icon: "error" });
             }
@@ -197,8 +201,8 @@
                 clsCompliance.ApplyReminder = $("#ddlApplyReminder").val();
                 // clsCompliance.ResponsibleEmpld = $("#ddlResponsibleEmpld").val();
                 clsCompliance.HandleBy = $("#ddlHandleByEmpId").val();
-                clsCompliance.L1EmpID = $("#ddlL1EmpId").val();
-                clsCompliance.L2EmpID = $("#ddlL2EmpId").val();
+                //clsCompliance.L1EmpID = $("#ddlL1EmpId").val();
+                //clsCompliance.L2EmpID = $("#ddlL2EmpId").val();
                 clsCompliance.DocRemarks = $("#txtDocRemarks").val().trim();
                 clsCompliance.ModifiedBy = sessionStorage.getItem("LogInID");
 
@@ -237,6 +241,7 @@
                 $("#ddlApplyReminder").val("-1");
             }
         }
+
 
 
     </script>
@@ -287,9 +292,6 @@
                                 <div class="form-group">
                                     <label class="form-label"><b>Document Name </b></label>
                                     <input type="text" class="form-control" id="ddlDocumentsList" name="ddlDocumentsList" />
-                                    @*<select class="form-control" id="ddlDocumentsList" name="ddlDocumentsList">
-                                        <option value="0">--Select List of Documents--</option>
-                                    </select>*@
                                 </div>
                             </div>
 
@@ -367,7 +369,7 @@
                                 <div class="form-group">
                                     <label class="form-label"><b>Handle By </b></label>
                                     <select class="form-control" id="ddlHandleByEmpId" name="ddlHandleByEmpId">
-                                        <option value="0">--Select Handle By Employee--</option>
+                                        @*<option value="0">--Select Handle By Employee--</option>*@
                                     </select>
                                 </div>
                             </div>
@@ -384,20 +386,36 @@
                             <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>L1 Employee </b></label>
+                                    <input type="text" id="txtL1EmpIDName" name="txtL1EmpIDName" class="form-control" />
+                                </div>
+                            </div>
+
+
+                            @*<div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>L1 Employee </b></label>
                                     <select class="form-control" id="ddlL1EmpId" name="ddlL1EmpId">
                                         <option value="0">--Select L1 By Employee--</option>
                                     </select>
                                 </div>
-                            </div>
+                            </div>*@
 
 
                             <div class="col-sm-4">
                                 <div class="form-group">
                                     <label class="form-label"><b>L2 Employee </b></label>
+                                    <input type="text" id="txtL2EmpIDName" name="txtL2EmpIDName" class="form-control" />
+                                </div>
+                            </div>
+
+
+                            @*<div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label"><b>L2 Employee </b></label>
                                     <select class="form-control" id="ddlL2EmpId" name="ddlL2EmpId">
                                     </select>
                                 </div>
-                            </div>
+                            </div>*@
 
 
                             <div class="col-sm-4">
